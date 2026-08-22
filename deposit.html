@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nạp Tiền - CapySITO Shop</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <style>
+        .deposit-layout { max-width: 800px; margin: 0 auto; }
+        
+        .tabs { display: flex; gap: 10px; margin-bottom: 30px; background: rgba(0,0,0,0.2); padding: 8px; border-radius: var(--radius-lg); border: 1px solid var(--border); }
+        .tab-btn { flex: 1; padding: 14px; text-align: center; border-radius: var(--radius); cursor: pointer; font-weight: 800; font-size: 16px; color: var(--text-muted); transition: all 0.3s; }
+        .tab-btn.active { background: var(--primary); color: white; box-shadow: var(--shadow-glow); }
+        .tab-btn:hover:not(.active) { color: var(--text); background: rgba(255,255,255,0.05); }
+        
+        .tab-content { display: none; animation: fadeIn 0.4s ease; }
+        .tab-content.active { display: block; }
+        
+        /* Bank UI */
+        .qr-section { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
+        .qr-box { background: white; padding: 20px; border-radius: var(--radius-lg); text-align: center; }
+        .qr-box img { width: 100%; max-width: 250px; border-radius: 8px; }
+        .qr-info h3 { font-size: 24px; color: var(--text); margin-bottom: 20px; font-weight: 900; }
+        
+        .info-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border-light); }
+        .info-row:last-child { border-bottom: none; }
+        .info-label { color: var(--text-muted); font-weight: 600; }
+        .info-val { font-weight: 800; color: var(--accent); display: flex; align-items: center; gap: 10px; font-size: 18px; }
+        .copy-btn { background: rgba(255,255,255,0.1); border: none; color: var(--text); padding: 4px 12px; border-radius: 20px; font-size: 12px; cursor: pointer; font-weight: 700; transition: all 0.2s; }
+        .copy-btn:hover { background: var(--primary); color: white; }
+
+        .bank-form { margin-top: 30px; background: rgba(0,0,0,0.2); padding: 24px; border-radius: var(--radius-lg); border: 1px solid var(--border); }
+        
+        /* Card UI */
+        .card-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-bottom: 20px; }
+        .card-type { background: var(--bg-input); border: 2px solid var(--border); border-radius: var(--radius); padding: 15px 10px; text-align: center; cursor: pointer; font-weight: 800; transition: all 0.2s; }
+        .card-type img { width: 50px; height: 50px; object-fit: contain; margin-bottom: 8px; }
+        .card-type.active { border-color: var(--primary); background: rgba(6,182,212,0.1); box-shadow: 0 0 15px rgba(6,182,212,0.2); }
+        
+        @media (max-width: 768px) {
+            .qr-section { grid-template-columns: 1fr; }
+            .card-grid { grid-template-columns: 1fr 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="app-header"></div>
+
+<section class="page-header">
+    <div class="container">
+        <h1>Nạp Tiền <span>Tự Động</span></h1>
+        <p>Hệ thống nạp tiền tự động 24/7, cộng tiền sau 3-5 giây</p>
+    </div>
+</section>
+
+<section class="section" style="padding-top: 0;">
+    <div class="container">
+        <div class="deposit-layout card" style="padding: 30px; opacity: 1;">
+            
+            <div class="tabs">
+                <div class="tab-btn active" onclick="switchTab('bank')">Nạp Bank / Momo</div>
+                <div class="tab-btn" onclick="switchTab('card')">Nạp Thẻ Cào</div>
+            </div>
+
+            <!-- TAB: BANK -->
+            <div id="tab-bank" class="tab-content active">
+                <div class="qr-section">
+                    <div class="qr-box">
+                        <img src="https://api.vietqr.io/image/970422-1234567890-449x3R6.jpg?accountName=CAPYSITO%20SHOP" alt="VietQR">
+                        <p style="color: #333; font-weight: 800; margin-top: 10px; font-size: 14px;">Quét mã để nạp tự động</p>
+                    </div>
+                    <div class="qr-info">
+                        <h3>Thông tin chuyển khoản</h3>
+                        <div class="info-row">
+                            <span class="info-label">Ngân hàng:</span>
+                            <span class="info-val" style="color:var(--text);">MB Bank</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Số tài khoản:</span>
+                            <span class="info-val" style="color:var(--text);">
+                                1234567890 <button class="copy-btn" onclick="copyText('1234567890')">Copy</button>
+                            </span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Chủ tài khoản:</span>
+                            <span class="info-val" style="color:var(--text);">CAPYSITO SHOP</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Nội dung nạp:</span>
+                            <span class="info-val">
+                                NAP <span id="deposit-uid">...</span> 
+                                <button class="copy-btn" onclick="copyText('NAP ' + document.getElementById('deposit-uid').innerText)">Copy</button>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bank-form">
+                    <h4 style="margin-bottom: 15px; font-size: 16px; color: var(--warning);">Lưu ý quan trọng</h4>
+                    <ul style="color: var(--text-muted); font-size: 14px; margin-left: 20px; margin-bottom: 20px; line-height: 1.8;">
+                        <li>Vui lòng nhập đúng nội dung chuyển khoản để hệ thống cộng tiền tự động.</li>
+                        <li>Trường hợp quên ghi nội dung, vui lòng liên hệ Admin qua Zalo để được hỗ trợ.</li>
+                        <li>Tiền sẽ được cộng vào tài khoản trong vòng 1-3 phút.</li>
+                    </ul>
+                    <button class="btn btn-outline" style="width:100%;" onclick="showToast('Đang kiểm tra lịch sử giao dịch...', 'info')">Kiểm tra giao dịch</button>
+                </div>
+            </div>
+
+            <!-- TAB: CARD -->
+            <div id="tab-card" class="tab-content">
+                <div class="card-grid">
+                    <div class="card-type active" onclick="selectCardType(this, 'VIETTEL')">
+                        <div style="font-size:30px; margin-bottom:5px;"></div>
+                        Viettel
+                    </div>
+                    <div class="card-type" onclick="selectCardType(this, 'MOBIFONE')">
+                        <div style="font-size:30px; margin-bottom:5px;"></div>
+                        Mobifone
+                    </div>
+                    <div class="card-type" onclick="selectCardType(this, 'VINAPHONE')">
+                        <div style="font-size:30px; margin-bottom:5px;"></div>
+                        Vinaphone
+                    </div>
+                    <div class="card-type" onclick="selectCardType(this, 'ZING')">
+                        <div style="font-size:30px; margin-bottom:5px;"></div>
+                        Zing
+                    </div>
+                </div>
+
+                <form onsubmit="handleCardSubmit(event)">
+                    <div class="form-group">
+                        <label>Mệnh giá thẻ (Sai mệnh giá mất thẻ)</label>
+                        <select class="form-control" id="card-amount">
+                            <option value="10000">10.000đ (Nhận 7.000đ)</option>
+                            <option value="20000">20.000đ (Nhận 14.000đ)</option>
+                            <option value="50000">50.000đ (Nhận 35.000đ)</option>
+                            <option value="100000">100.000đ (Nhận 70.000đ)</option>
+                            <option value="200000">200.000đ (Nhận 140.000đ)</option>
+                            <option value="500000">500.000đ (Nhận 350.000đ)</option>
+                        </select>
+                    </div>
+                    <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                        <div class="form-group">
+                            <label>Mã PIN (Mã thẻ)</label>
+                            <input type="text" class="form-control" id="card-pin" placeholder="Nhập mã thẻ..." required>
+                        </div>
+                        <div class="form-group">
+                            <label>Số Serial</label>
+                            <input type="text" class="form-control" id="card-serial" placeholder="Nhập số serial..." required>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary" style="width:100%; margin-top:10px;">
+                        Gửi Thẻ
+                    </button>
+                </form>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<div id="app-footer"></div>
+
+<script src="assets/js/app.js"></script>
+<script>
+let selectedCard = 'VIETTEL';
+
+document.addEventListener('DOMContentLoaded', () => {
+    const user = Store.getCurrentUser();
+    if (!user) {
+        alert("Vui lòng đăng nhập để sử dụng tính năng nạp tiền!");
+        window.location.href = "login.html";
+        return;
+    }
+    document.getElementById('deposit-uid').innerText = user.username.toUpperCase();
+});
+
+function switchTab(tabId) {
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+    
+    document.querySelector(`.tab-btn[onclick="switchTab('${tabId}')"]`).classList.add('active');
+    document.getElementById('tab-' + tabId).classList.add('active');
+}
+
+function selectCardType(el, type) {
+    document.querySelectorAll('.card-type').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    selectedCard = type;
+}
+
+function copyText(text) {
+    navigator.clipboard.writeText(text).then(() => {
+        showToast('Đã sao chép: ' + text, 'success');
+    });
+}
+
+function handleCardSubmit(e) {
+    e.preventDefault();
+    const pin = document.getElementById('card-pin').value;
+    const serial = document.getElementById('card-serial').value;
+    const amount = document.getElementById('card-amount').value;
+    
+    // UI logic only
+    showToast(`Đang gửi thẻ ${selectedCard} - ${amount}đ lên hệ thống...`, 'info');
+    
+    const btn = e.target.querySelector('button');
+    btn.innerHTML = 'Đang xử lý...';
+    btn.disabled = true;
+    
+    setTimeout(() => {
+        showToast('Thẻ đang được chờ duyệt! Vui lòng đợi 1-2 phút.', 'success');
+        document.getElementById('card-pin').value = '';
+        document.getElementById('card-serial').value = '';
+        btn.innerHTML = 'Gửi Thẻ';
+        btn.disabled = false;
+    }, 2000);
+}
+</script>
+</body>
+</html>

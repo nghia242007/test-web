@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sản phẩm - CapySITO Shop</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <style>
+        .shop-layout { display: grid; grid-template-columns: 280px 1fr; gap: 40px; }
+        
+        .filter-sidebar { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 24px; height: fit-content; position: sticky; top: 100px; backdrop-filter: blur(15px); }
+        .filter-title { font-size: 18px; font-weight: 800; margin-bottom: 20px; color: var(--text); padding-bottom: 15px; border-bottom: 1px solid var(--border); text-transform: uppercase; }
+        
+        .filter-group { margin-bottom: 25px; }
+        .filter-group h4 { font-size: 15px; font-weight: 700; color: var(--text-muted); margin-bottom: 12px; }
+        
+        .cat-list { list-style: none; }
+        .cat-list li { margin-bottom: 8px; }
+        .cat-list a { display: block; padding: 10px 16px; border-radius: var(--radius-sm); color: var(--text-dim); text-decoration: none; font-weight: 700; transition: all 0.3s; background: rgba(0,0,0,0.2); }
+        .cat-list a:hover, .cat-list a.active { background: rgba(6,182,212,0.15); color: var(--primary); transform: translateX(5px); }
+        
+        /* Custom Range Slider */
+        .price-slider-container { padding: 10px 0; }
+        .price-slider { width: 100%; appearance: none; height: 6px; background: var(--bg-darker); border-radius: 10px; outline: none; margin-bottom: 15px; }
+        .price-slider::-webkit-slider-thumb { appearance: none; width: 20px; height: 20px; border-radius: 50%; background: var(--primary); cursor: pointer; border: 3px solid var(--bg-dark); box-shadow: 0 0 10px var(--primary); transition: transform 0.2s; }
+        .price-slider::-webkit-slider-thumb:hover { transform: scale(1.2); }
+        .price-display { display: flex; justify-content: space-between; color: var(--text-muted); font-size: 14px; font-weight: 700; margin-bottom: 15px; }
+        .price-val { color: var(--accent); }
+
+        .search-box { display: flex; gap: 10px; margin-bottom: 30px; }
+        .search-box input { flex: 1; padding: 14px 20px; background: var(--bg-card); border: 2px solid var(--border); border-radius: var(--radius-lg); color: var(--text); font-size: 15px; outline: none; transition: all 0.3s; font-family: inherit; font-weight: 600; }
+        .search-box input:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(6,182,212,0.15); }
+
+        .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 24px; }
+        
+        .product-img { width: 100%; height: 200px; object-fit: cover; border-bottom: 1px solid var(--border); transition: transform 0.5s; }
+        .product-card:hover .product-img { transform: scale(1.05); }
+        .product-img-wrapper { overflow: hidden; position: relative; }
+        .product-badge-abs { position: absolute; top: 12px; left: 12px; z-index: 2; }
+        .product-info { padding: 20px; }
+        .product-title { font-size: 16px; font-weight: 800; margin-bottom: 8px; color: var(--text); }
+        .product-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+        .product-tag { background: rgba(6,182,212,0.1); color: var(--primary); padding: 4px 8px; border-radius: 20px; font-size: 10px; font-weight: 800; text-transform: uppercase; }
+        .product-price-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+        .product-price { font-size: 20px; font-weight: 900; color: var(--accent); text-shadow: 0 0 10px rgba(244,63,94,0.3); }
+        .product-old-price { font-size: 13px; color: var(--text-dim); text-decoration: line-through; font-weight: 700; }
+        
+        .empty-state { text-align: center; padding: 60px 20px; color: var(--text-muted); background: var(--bg-card); border-radius: var(--radius-lg); border: 1px dashed var(--border-light); grid-column: 1/-1; }
+        .empty-icon { font-size: 60px; margin-bottom: 16px; opacity: 0.5; filter: grayscale(1); }
+
+        @media (max-width: 992px) {
+            .shop-layout { grid-template-columns: 1fr; }
+            .filter-sidebar { position: static; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="app-header"></div>
+
+<section class="page-header">
+    <div class="container">
+        <h1>Cửa Hàng <span>Vật Phẩm</span></h1>
+        <p>Tìm kiếm tài khoản và đồ xịn với giá tốt nhất</p>
+    </div>
+</section>
+
+<section class="section" style="padding-top: 20px;">
+    <div class="container">
+        <div class="shop-layout">
+            
+            <!-- Sidebar Lọc -->
+            <aside class="filter-sidebar">
+                <h3 class="filter-title">Bộ Lọc</h3>
+                
+                <div class="filter-group">
+                    <h4>Danh mục Game</h4>
+                    <ul class="cat-list" id="dynamic-cat-list">
+                        <!-- Loaded via JS -->
+                    </ul>
+                </div>
+                
+                <div class="filter-group">
+                    <h4>Lọc theo giá</h4>
+                    <div class="price-slider-container">
+                        <input type="range" min="0" max="2000000" step="50000" value="2000000" class="price-slider" id="priceRange" oninput="updatePriceLabel(this.value)" onchange="applyFilters()">
+                        <div class="price-display">
+                            <span>0đ</span>
+                            <span class="price-val" id="priceLabel">2.000.000đ</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <button class="btn btn-outline" style="width: 100%;" onclick="resetFilters()">Đặt lại</button>
+            </aside>
+            
+            <!-- Main Content -->
+            <div>
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="Bạn muốn tìm gì hôm nay?" oninput="applyFilters()">
+                </div>
+                
+                <div id="products-container">
+                    <!-- Rendered via JS -->
+                </div>
+            </div>
+            
+        </div>
+    </div>
+</section>
+
+<div id="app-footer"></div>
+
+<script src="assets/js/app.js"></script>
+<script>
+let currentCat = 'all';
+let allProducts = [];
+let allCategories = [];
+
+function initShop() {
+    allProducts = Store.getProducts();
+    allCategories = Store.getCategories();
+    
+    // Render sidebar categories
+    let sidebarHtml = `<li><a href="#" class="active" onclick="filterCat('all', this); return false;">Tất cả Game</a></li>`;
+    allCategories.forEach(c => {
+        sidebarHtml += `<li><a href="#" onclick="filterCat('${c.id}', this); return false;">${c.name}</a></li>`;
+    });
+    document.getElementById('dynamic-cat-list').innerHTML = sidebarHtml;
+
+    // Parse URL param for category if exists
+    const urlParams = new URLSearchParams(window.location.search);
+    const catParam = urlParams.get('cat');
+    if(catParam) {
+        const link = document.querySelector(`.cat-list a[onclick*="'${catParam}'"]`);
+        if(link) filterCat(catParam, link);
+        else renderProducts(allProducts);
+    } else {
+        renderProducts(allProducts);
+    }
+}
+
+function updatePriceLabel(val) {
+    document.getElementById('priceLabel').textContent = parseInt(val).toLocaleString('vi-VN') + 'đ';
+}
+
+function filterCat(cat, el) {
+    currentCat = cat;
+    document.querySelectorAll('.cat-list a').forEach(a => a.classList.remove('active'));
+    el.classList.add('active');
+    applyFilters();
+}
+
+function resetFilters() {
+    document.getElementById('searchInput').value = '';
+    document.getElementById('priceRange').value = 2000000;
+    updatePriceLabel(2000000);
+    filterCat('all', document.querySelector('.cat-list a'));
+}
+
+function applyFilters() {
+    const q = document.getElementById('searchInput').value.toLowerCase();
+    const maxPrice = parseInt(document.getElementById('priceRange').value);
+    
+    const filtered = allProducts.filter(p => {
+        const matchCat = currentCat === 'all' || p.category === currentCat;
+        const matchPrice = p.price <= maxPrice;
+        const matchSearch = p.name.toLowerCase().includes(q) || (p.tags && p.tags.some(t => t.toLowerCase().includes(q)));
+        return matchCat && matchPrice && matchSearch;
+    });
+    
+    renderProducts(filtered);
+}
+
+function renderProducts(products) {
+    const container = document.getElementById('products-container');
+    
+    if(products.length === 0) {
+        container.innerHTML = `
+            <div class="empty-state">
+                <div class="empty-icon">404</div>
+                <h3>Không tìm thấy sản phẩm</h3>
+                <p>Thử điều chỉnh lại bộ lọc nhé!</p>
+            </div>
+        `;
+        return;
+    }
+    
+    // Group products by category and subCategory
+    const grouped = {};
+    products.forEach(p => {
+        const sub = p.subCategory ? p.subCategory.trim() : 'Sản phẩm khác';
+        const key = p.category + '::' + sub;
+        if (!grouped[key]) grouped[key] = { category: p.category, subCategory: sub, items: [] };
+        grouped[key].items.push(p);
+    });
+    
+    let html = '';
+    
+    for (const key in grouped) {
+        const group = grouped[key];
+        const catProducts = group.items;
+        
+        const catObj = allCategories.find(c => c.id === group.category);
+        const catName = catObj ? catObj.name : group.category.toUpperCase();
+        
+        let sectionTitle = group.subCategory.toUpperCase();
+        if (currentCat === 'all') {
+            sectionTitle = `${catName} - ${sectionTitle}`;
+        }
+        
+        html += `
+        <div class="category-section" style="margin-bottom: 50px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 12px;">
+                <h2 style="font-size: 24px; font-weight: 900; color: var(--text); text-transform: uppercase;">${sectionTitle}</h2>
+                ${currentCat === 'all' ? `<button class="btn btn-outline btn-sm" onclick="filterCat('${group.category}', document.querySelector('.cat-list a[onclick*=\'${group.category}\']'))">Xem thêm</button>` : ''}
+            </div>
+            <div class="product-grid">
+                ${catProducts.map((p, i) => {
+                    let badgeHtml = '';
+                    if (p.badge) badgeHtml = `<span class="badge badge-${p.badge} product-badge-abs">${p.badgeText}</span>`;
+                    
+                    return `
+                    <div class="card product-card" style="opacity:1; animation: fadeIn 0.4s ease forwards; animation-delay: ${(i%4)*0.05}s">
+                        <div class="product-img-wrapper" style="cursor:pointer;" onclick="window.location.href='product.html?id=${p.id}'">
+                            ${badgeHtml}
+                            <img src="${p.image}" class="product-img" alt="${p.name}">
+                        </div>
+                        <div class="product-info">
+                            <div class="product-tags">
+                                ${(p.tags || []).slice(0,2).map(t => `<span class="product-tag">${t}</span>`).join('')}
+                            </div>
+                            <h3 class="product-title" style="cursor:pointer;" onclick="window.location.href='product.html?id=${p.id}'">${p.name}</h3>
+                            <div class="product-price-row">
+                                <span class="product-price">${formatPrice(p.price)}</span>
+                                ${p.oldPrice ? `<span class="product-old-price">${formatPrice(p.oldPrice)}</span>` : ''}
+                            </div>
+                            <button class="btn btn-primary" style="width: 100%;" onclick="Store.addToCart('${p.id}', 1)">
+                                🛒 Chọn Mua
+                            </button>
+                        </div>
+                    </div>`;
+                }).join('')}
+            </div>
+        </div>
+        `;
+    }
+    
+    container.innerHTML = html;
+}
+
+document.addEventListener('DOMContentLoaded', initShop);
+</script>
+</body>
+</html>

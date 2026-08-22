@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CapySITO Shop - Anime Style</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <style>
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding-top: 80px;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero::before {
+            content: ''; position: absolute; inset: 0;
+            background: url('https://images.unsplash.com/photo-1542751371-adc38448a05e?w=1600&h=900&fit=crop') center/cover no-repeat;
+            opacity: 0.3; filter: blur(3px); z-index: -1;
+        }
+        .hero::after {
+            content: ''; position: absolute; inset: 0;
+            background: linear-gradient(to bottom, transparent 0%, var(--bg-dark) 100%);
+            z-index: -1;
+        }
+        .hero-content { max-width: 650px; }
+        .hero h1 { font-size: 64px; font-weight: 900; line-height: 1.1; margin-bottom: 24px; text-transform: uppercase; letter-spacing: -2px; }
+        .hero h1 span { color: var(--primary); text-shadow: 0 0 25px rgba(6,182,212,0.5); }
+        .hero p { font-size: 18px; color: var(--text-muted); font-weight: 600; margin-bottom: 40px; line-height: 1.8; }
+        .hero-actions { display: flex; gap: 16px; }
+        
+        .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 30px; }
+        .product-img { width: 100%; height: 220px; object-fit: cover; border-bottom: 1px solid var(--border); transition: transform 0.5s; }
+        .product-card:hover .product-img { transform: scale(1.05); }
+        .product-img-wrapper { overflow: hidden; position: relative; }
+        .product-badge-abs { position: absolute; top: 12px; left: 12px; z-index: 2; }
+        
+        .product-info { padding: 24px; }
+        .product-title { font-size: 18px; font-weight: 800; margin-bottom: 8px; color: var(--text); }
+        .product-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+        .product-tag { background: rgba(6,182,212,0.1); color: var(--primary); padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 800; text-transform: uppercase; }
+        .product-price-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .product-price { font-size: 24px; font-weight: 900; color: var(--accent); text-shadow: 0 0 10px rgba(244,63,94,0.3); }
+        .product-old-price { font-size: 14px; color: var(--text-dim); text-decoration: line-through; font-weight: 700; }
+        
+        .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; margin-top: 40px; }
+        .feature-card { text-align: center; padding: 40px 30px; }
+        .feature-icon { width: 80px; height: 80px; background: rgba(6,182,212,0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 36px; margin: 0 auto 24px; border: 1px solid rgba(6,182,212,0.3); box-shadow: var(--shadow-glow); }
+        .feature-card h3 { font-size: 20px; font-weight: 800; margin-bottom: 12px; }
+        .feature-card p { color: var(--text-muted); font-size: 15px; font-weight: 600; }
+    </style>
+</head>
+<body>
+
+<div id="app-header"></div>
+
+<section class="hero">
+    <div class="container">
+        <div class="hero-content animate-fade-in stagger-1">
+            <h1>Khám Phá Thế Giới <span>Gaming</span> Đỉnh Cao</h1>
+            <p>Hệ thống cung cấp tài khoản, vật phẩm và Robux tự động 100%. Giao dịch an toàn, bảo mật tuyệt đối với giao diện cực kỳ mượt mà.</p>
+            <div class="hero-actions">
+                <a href="products.html" class="btn btn-primary btn-lg">Khám Phá Ngay</a>
+                <a href="deposit.html" class="btn btn-outline btn-lg">Nạp Tiền</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="section-title">
+            <h2>Sản phẩm nổi bật</h2>
+            <p>Những vật phẩm và tài khoản được săn lùng nhiều nhất</p>
+        </div>
+        <div class="product-grid" id="featured-products">
+            <!-- Render by JS -->
+        </div>
+    </div>
+</section>
+
+<section class="section" style="background: rgba(255,255,255,0.02); border-top: 1px solid rgba(255,255,255,0.05); border-bottom: 1px solid rgba(255,255,255,0.05);">
+    <div class="container">
+        <div class="section-title">
+            <h2>Tại sao chọn chúng tôi?</h2>
+            <p>Dịch vụ chuyên nghiệp - Tự động 24/7</p>
+        </div>
+        <div class="features">
+            <div class="card feature-card stagger-1">
+                <div class="feature-icon animate-float">Auto</div>
+                <h3>Tự động 100%</h3>
+                <p>Hệ thống xử lý đơn hàng và giao nick hoàn toàn tự động chỉ trong 3 giây sau khi thanh toán.</p>
+            </div>
+            <div class="card feature-card stagger-2">
+                <div class="feature-icon animate-float" style="animation-delay: 1s; background: rgba(16,185,129,0.1); border-color: rgba(16,185,129,0.3); box-shadow: 0 0 20px rgba(16,185,129,0.3);">Safe</div>
+                <h3>Bảo mật tuyệt đối</h3>
+                <p>Thông tin tài khoản của bạn được mã hóa hoàn toàn. Cam kết an toàn 100% không lo rủi ro.</p>
+            </div>
+            <div class="card feature-card stagger-3">
+                <div class="feature-icon animate-float" style="animation-delay: 2s; background: rgba(244,63,94,0.1); border-color: rgba(244,63,94,0.3); box-shadow: 0 0 20px rgba(244,63,94,0.3);">VIP</div>
+                <h3>Siêu Rẻ & Uy Tín</h3>
+                <p>Mức giá cạnh tranh nhất thị trường đi kèm với chính sách bảo hành rõ ràng, minh bạch.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div id="app-footer"></div>
+
+<script src="assets/js/app.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const products = Store.getProducts().slice(0, 4);
+    const container = document.getElementById('featured-products');
+    
+    container.innerHTML = products.map((p, index) => {
+        let badgeHtml = '';
+        if (p.badge) {
+            badgeHtml = `<span class="badge badge-${p.badge} product-badge-abs">${p.badgeText}</span>`;
+        }
+        
+        const delayClass = `stagger-${(index % 4) + 1}`;
+        
+        return `
+        <div class="card product-card ${delayClass}" style="opacity:1;">
+            <div class="product-img-wrapper" style="cursor:pointer;" onclick="window.location.href='product.html?id=${p.id}'">
+                ${badgeHtml}
+                <img src="${p.image}" class="product-img" alt="${p.name}">
+            </div>
+            <div class="product-info">
+                <div class="product-tags">
+                    ${p.tags.map(t => `<span class="product-tag">${t}</span>`).join('')}
+                </div>
+                <h3 class="product-title" style="cursor:pointer;" onclick="window.location.href='product.html?id=${p.id}'">${p.name}</h3>
+                <div class="product-price-row">
+                    <span class="product-price">${formatPrice(p.price)}</span>
+                    ${p.oldPrice ? `<span class="product-old-price">${formatPrice(p.oldPrice)}</span>` : ''}
+                </div>
+                <button class="btn btn-primary" style="width: 100%;" onclick="Store.addToCart('${p.id}', 1)">
+                    🛒 Thêm vào giỏ
+                </button>
+            </div>
+        </div>`;
+    }).join('');
+});
+</script>
+</body>
+</html>

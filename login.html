@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng Nhập - CapySITO Shop</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<div id="app-header"></div>
+
+<div class="auth-page">
+    <div class="auth-card animate-fade-in">
+        <div style="text-align: center; margin-bottom: 30px;">
+            <div style="width: 60px; height: 60px; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); border-radius: 16px; display: inline-flex; align-items: center; justify-content: center; font-size: 32px; box-shadow: var(--shadow-glow); margin-bottom: 15px;">CS</div>
+            <h1 style="font-size: 28px; font-weight: 900; margin-bottom: 8px;">Đăng Nhập</h1>
+            <p style="color: var(--text-muted); font-weight: 600;">Chào mừng trở lại CapySITO</p>
+        </div>
+
+        <form onsubmit="handleLogin(event)">
+            <div class="form-group">
+                <label>Tên đăng nhập</label>
+                <input type="text" class="form-control" id="username" placeholder="Nhập tên tài khoản..." required>
+            </div>
+            <div class="form-group">
+                <label>Mật khẩu</label>
+                <input type="password" class="form-control" id="password" placeholder="••••••••" required>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 10px; height: 50px;">Đăng Nhập</button>
+        </form>
+
+        <div style="display: flex; align-items: center; margin: 25px 0;">
+            <div style="flex: 1; height: 1px; background: var(--border);"></div>
+            <span style="padding: 0 15px; color: var(--text-muted); font-size: 14px; font-weight: 700;">HOẶC</span>
+            <div style="flex: 1; height: 1px; background: var(--border);"></div>
+        </div>
+
+        <!-- Nút Đăng nhập Google -->
+        <button class="btn btn-outline" style="width: 100%; height: 50px; background: white; color: #333; border: none; font-size: 15px; display: flex; align-items: center; justify-content: center; gap: 12px; box-shadow: 0 4px 15px rgba(255,255,255,0.1);" onclick="handleGoogleLogin()">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg" alt="Google" style="width: 20px; height: 20px;">
+            Đăng nhập bằng Google
+        </button>
+
+        <div style="text-align: center; margin-top: 25px; font-size: 14px; font-weight: 600; color: var(--text-muted);">
+            Chưa có tài khoản? <a href="register.html" style="color: var(--primary); text-decoration: none;">Đăng ký ngay</a>
+        </div>
+    </div>
+</div>
+
+<script src="assets/js/app.js"></script>
+<script>
+// Mock users for demo
+let USERS = [
+    { id: 'admin', username: 'admin', password: hashPassword('admin123'), fullname: 'Quản Trị Viên', role: 'admin' }
+];
+
+// Nạp thêm user từ localStorage (nếu có đăng ký mới)
+const localUsers = JSON.parse(localStorage.getItem('capysito_users') || '[]');
+USERS = [...USERS, ...localUsers];
+
+function handleLogin(e) {
+    e.preventDefault();
+    const user = document.getElementById('username').value;
+    const pass = document.getElementById('password').value;
+    
+    const hashed = hashPassword(pass);
+    const found = USERS.find(u => u.username === user && u.password === hashed);
+    
+    if (found) {
+        localStorage.setItem('capysito_currentUser', JSON.stringify(found));
+        showToast('Đăng nhập thành công!', 'success');
+        setTimeout(() => {
+            window.location.href = found.role === 'admin' ? 'admin.html' : 'index.html';
+        }, 1000);
+    } else {
+        showToast('Sai tên đăng nhập hoặc mật khẩu!', 'error');
+    }
+}
+
+// Giả lập Đăng nhập Google UI
+function handleGoogleLogin() {
+    showToast('Đang kết nối với Google...', 'info');
+    
+    // Giả lập luồng: Chờ 1.5s tạo hiệu ứng loading
+    setTimeout(() => {
+        const googleUser = { 
+            id: 'g_' + Date.now(), 
+            username: 'GoogleUser' + Math.floor(Math.random()*1000), 
+            fullname: 'Người Dùng Google', 
+            role: 'customer',
+            email: 'user@gmail.com'
+        };
+        localStorage.setItem('capysito_currentUser', JSON.stringify(googleUser));
+        showToast('Đăng nhập Google thành công!', 'success');
+        
+        setTimeout(() => {
+            window.location.href = 'index.html';
+        }, 1000);
+    }, 1500);
+}
+</script>
+</body>
+</html>

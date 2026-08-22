@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giỏ hàng - CapySITO Shop</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <style>
+        .cart-layout { display: grid; grid-template-columns: 1fr 380px; gap: 30px; }
+        
+        .cart-items { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; backdrop-filter: blur(15px); }
+        .cart-item { display: grid; grid-template-columns: 100px 1fr auto auto auto; align-items: center; gap: 20px; padding: 20px 24px; border-bottom: 1px solid var(--border); transition: background 0.3s; }
+        .cart-item:hover { background: rgba(255,255,255,0.02); }
+        .cart-item:last-child { border-bottom: none; }
+        .cart-item-img { width: 100px; height: 75px; border-radius: var(--radius-sm); overflow: hidden; cursor: pointer; border: 1px solid var(--border-light); }
+        .cart-item-img img { width: 100%; height: 100%; object-fit: cover; }
+        .cart-item-info h4 { font-size: 15px; font-weight: 800; margin-bottom: 6px; cursor: pointer; transition: color 0.3s; color: var(--text); }
+        .cart-item-info h4:hover { color: var(--primary); }
+        .cart-item-qty { display: flex; align-items: center; background: var(--bg-input); border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; }
+        .cart-item-qty button { width: 32px; height: 32px; background: transparent; border: none; color: var(--text); font-size: 16px; cursor: pointer; transition: all 0.3s; }
+        .cart-item-qty button:hover { background: rgba(6,182,212,0.2); color: var(--primary); }
+        .cart-item-qty span { width: 40px; text-align: center; font-weight: 700; font-size: 14px; }
+        .cart-item-price { font-size: 16px; font-weight: 900; color: var(--accent); min-width: 100px; text-align: right; text-shadow: 0 0 10px rgba(244,63,94,0.3); }
+        .cart-item-remove { width: 36px; height: 36px; background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.2); color: var(--danger); font-size: 16px; cursor: pointer; border-radius: var(--radius-sm); transition: all 0.3s; display: flex; align-items: center; justify-content: center; }
+        .cart-item-remove:hover { background: var(--danger); color: white; box-shadow: 0 0 15px rgba(239,68,68,0.4); }
+
+        .cart-summary { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 24px; position: sticky; top: 100px; backdrop-filter: blur(15px); }
+        .cart-summary h3 { font-size: 18px; font-weight: 900; margin-bottom: 20px; padding-bottom: 15px; border-bottom: 1px solid var(--border); text-transform: uppercase; }
+        .summary-row { display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 15px; color: var(--text-muted); font-weight: 600; }
+        .summary-row.total { font-size: 18px; font-weight: 900; color: var(--text); padding-top: 15px; border-top: 1px solid var(--border); margin-top: 15px; }
+        .summary-row.total .price { font-size: 24px; color: var(--primary); text-shadow: 0 0 10px rgba(6,182,212,0.4); }
+
+        .empty-cart { text-align: center; padding: 100px 20px; background: var(--bg-card); border-radius: var(--radius-lg); border: 1px dashed var(--border-light); grid-column: 1/-1; }
+        .empty-cart-icon { font-size: 80px; margin-bottom: 20px; filter: grayscale(1); opacity: 0.5; }
+        .empty-cart h2 { font-size: 24px; font-weight: 900; margin-bottom: 10px; }
+
+        @media (max-width: 768px) {
+            .cart-layout { grid-template-columns: 1fr; }
+            .cart-item { grid-template-columns: 80px 1fr; gap: 12px; }
+            .cart-item-qty, .cart-item-price, .cart-item-remove { grid-column: 2; }
+            .cart-item-remove { justify-self: end; grid-row: 2; }
+            .cart-summary { position: static; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="app-header"></div>
+
+<section class="page-header">
+    <div class="container">
+        <h1>Giỏ hàng</h1>
+        <p>Kiểm tra các vật phẩm trước khi thanh toán</p>
+    </div>
+</section>
+
+<section class="section" style="padding-top: 0;">
+    <div class="container">
+        <div class="cart-layout" id="cart-layout">
+            <div id="cart-content" class="animate-fade-in stagger-1"></div>
+            <div id="cart-summary" class="animate-fade-in stagger-2"></div>
+        </div>
+    </div>
+</section>
+
+<div id="app-footer"></div>
+
+<script src="assets/js/app.js"></script>
+<script>
+function renderCart() {
+    const cart = Store.getCart();
+    const content = document.getElementById('cart-content');
+    const summary = document.getElementById('cart-summary');
+
+    if (cart.length === 0) {
+        document.getElementById('cart-layout').innerHTML = `
+            <div class="empty-cart animate-fade-in">
+                <div class="empty-cart-icon">🛒</div>
+                <h2>Giỏ hàng trống</h2>
+                <p style="color:var(--text-muted); margin-bottom:30px;">Bạn chưa thêm sản phẩm nào vào giỏ hàng.</p>
+                <a href="products.html" class="btn btn-primary btn-lg">Tiếp tục mua sắm</a>
+            </div>
+        `;
+        return;
+    }
+
+    let subtotal = 0;
+    content.innerHTML = `
+        <div class="cart-items">
+            ${cart.map(item => {
+                const p = Store.getProduct(item.id);
+                if (!p) return '';
+                const itemTotal = p.price * item.qty;
+                subtotal += itemTotal;
+                return `
+                <div class="cart-item">
+                    <div class="cart-item-img" onclick="window.location.href='product.html?id=${p.id}'">
+                        <img src="${p.image}" alt="${p.name}">
+                    </div>
+                    <div class="cart-item-info">
+                        <h4 onclick="window.location.href='product.html?id=${p.id}'">${p.name}</h4>
+                        <div style="font-size:12px; color:var(--text-dim); font-weight:700;">${p.category.toUpperCase()}</div>
+                    </div>
+                    <div class="cart-item-qty">
+                        <button onclick="updateQty('${p.id}', -1)">−</button>
+                        <span>${item.qty}</span>
+                        <button onclick="updateQty('${p.id}', 1)">+</button>
+                    </div>
+                    <div class="cart-item-price">${formatPrice(itemTotal)}</div>
+                    <button class="cart-item-remove" onclick="removeItem('${p.id}')">🗑️</button>
+                </div>
+                `;
+            }).join('')}
+        </div>
+    `;
+
+    summary.innerHTML = `
+        <div class="cart-summary">
+            <h3>Tóm tắt đơn hàng</h3>
+            <div class="summary-row">
+                <span>Tạm tính</span>
+                <span>${formatPrice(subtotal)}</span>
+            </div>
+            <div class="summary-row">
+                <span>Giảm giá</span>
+                <span style="color:var(--success)">0đ</span>
+            </div>
+            <div class="summary-row total">
+                <span>Tổng cộng</span>
+                <span class="price">${formatPrice(subtotal)}</span>
+            </div>
+            <button class="btn btn-primary" style="width:100%; margin-top:20px; height: 50px;" onclick="window.location.href='checkout.html'">
+                Thanh toán ngay
+            </button>
+        </div>
+    `;
+}
+
+function updateQty(productId, delta) {
+    const cart = Store.getCart();
+    const item = cart.find(i => i.id === productId);
+    if (!item) return;
+    const newQty = item.qty + delta;
+    if (newQty < 1) { removeItem(productId); return; }
+    Store.updateCartQty(productId, newQty);
+    renderCart();
+    App.updateAuthUI();
+}
+
+function removeItem(productId) {
+    Store.removeFromCart(productId);
+    renderCart();
+    showToast('Đã xóa sản phẩm khỏi giỏ', 'info');
+    App.updateAuthUI();
+}
+
+document.addEventListener('DOMContentLoaded', renderCart);
+</script>
+</body>
+</html>

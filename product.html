@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chi tiết sản phẩm - CapySITO</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <style>
+        .product-detail-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+        
+        .media-gallery { display: flex; flex-direction: column; gap: 16px; }
+        .main-media-frame { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; height: 400px; display: flex; align-items: center; justify-content: center; }
+        .main-media-frame img, .main-media-frame iframe { width: 100%; height: 100%; object-fit: cover; }
+        
+        .thumbnails { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 10px; }
+        .thumb-item { width: 80px; height: 80px; border-radius: var(--radius-sm); border: 2px solid transparent; cursor: pointer; transition: all 0.3s; opacity: 0.6; overflow: hidden; flex-shrink: 0; }
+        .thumb-item img { width: 100%; height: 100%; object-fit: cover; }
+        .thumb-item.active, .thumb-item:hover { border-color: var(--primary); opacity: 1; }
+        .thumb-video { display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.5); font-size: 24px; color: var(--danger); font-weight: bold; position: relative; }
+        
+        .product-info-box { padding: 20px 0; }
+        .cat-badge { display: inline-block; padding: 6px 12px; background: rgba(6,182,212,0.1); color: var(--primary); border-radius: 20px; font-weight: 800; font-size: 13px; text-transform: uppercase; margin-bottom: 16px; }
+        .title { font-size: 32px; font-weight: 900; margin-bottom: 16px; line-height: 1.2; }
+        .price-box { margin-bottom: 30px; display: flex; align-items: baseline; gap: 16px; }
+        .price { font-size: 36px; font-weight: 900; color: var(--accent); text-shadow: 0 0 15px rgba(244,63,94,0.3); }
+        .old-price { font-size: 18px; color: var(--text-dim); text-decoration: line-through; font-weight: 700; }
+        
+        .desc-box { background: var(--bg-card); padding: 24px; border-radius: var(--radius-lg); border: 1px solid var(--border); margin-bottom: 30px; line-height: 1.6; color: var(--text-muted); }
+        
+        .action-box { display: flex; gap: 16px; }
+        .qty-input { width: 80px; padding: 14px; background: var(--bg-dark); border: 1px solid var(--border); color: var(--text); border-radius: var(--radius-sm); font-size: 16px; text-align: center; font-weight: bold; }
+        
+        @media (max-width: 768px) {
+            .product-detail-layout { grid-template-columns: 1fr; }
+            .main-media-frame { height: 250px; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="app-header"></div>
+
+<section class="section" style="padding-top: 120px;">
+    <div class="container" id="detail-container">
+        <!-- Rendered via JS -->
+    </div>
+</section>
+
+<div id="app-footer"></div>
+
+<script src="assets/js/app.js"></script>
+<script>
+let currentProduct = null;
+
+function renderDetail() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const id = urlParams.get('id');
+    currentProduct = Store.getProduct(id);
+    
+    if (!currentProduct) {
+        document.getElementById('detail-container').innerHTML = `
+            <div class="empty-state">
+                <div class="empty-icon">404</div>
+                <h3>Sản phẩm không tồn tại</h3>
+                <a href="products.html" class="btn btn-primary" style="margin-top: 20px;">Quay lại cửa hàng</a>
+            </div>`;
+        return;
+    }
+    
+    const p = currentProduct;
+    const cats = Store.getCategories();
+    const catObj = cats.find(c => c.id === p.category);
+    const catName = catObj ? catObj.name : p.category;
+    
+    // Prepare Media
+    const allMedia = [];
+    if(p.video) allMedia.push({ type: 'video', url: p.video });
+    if(p.image) allMedia.push({ type: 'image', url: p.image });
+    if(p.images && p.images.length > 0) {
+        p.images.forEach(img => allMedia.push({ type: 'image', url: img }));
+    }
+    
+    let thumbHtml = '';
+    allMedia.forEach((m, idx) => {
+        if(m.type === 'video') {
+            thumbHtml += `<div class="thumb-item ${idx===0?'active':''}" onclick="setMainMedia('video', '${m.url}', this)"><div class="thumb-video">▶</div></div>`;
+        } else {
+            thumbHtml += `<div class="thumb-item ${idx===0?'active':''}" onclick="setMainMedia('image', '${m.url}', this)"><img src="${m.url}"></div>`;
+        }
+    });
+
+    const initialMediaHtml = allMedia.length > 0 && allMedia[0].type === 'video' 
+        ? `<iframe src="${allMedia[0].url}" frameborder="0" allowfullscreen></iframe>`
+        : `<img src="${allMedia[0] ? allMedia[0].url : 'https://via.placeholder.com/400'}" alt="">`;
+
+    document.getElementById('detail-container').innerHTML = `
+        <div class="product-detail-layout">
+            <div class="media-gallery">
+                <div class="main-media-frame" id="main-media">
+                    ${initialMediaHtml}
+                </div>
+                ${allMedia.length > 1 ? `<div class="thumbnails">${thumbHtml}</div>` : ''}
+            </div>
+            
+            <div class="product-info-box">
+                <div class="cat-badge">${catName}</div>
+                <h1 class="title">${p.name}</h1>
+                
+                <div class="price-box">
+                    <span class="price">${formatPrice(p.price)}</span>
+                    ${p.oldPrice ? `<span class="old-price">${formatPrice(p.oldPrice)}</span>` : ''}
+                </div>
+                
+                <div class="desc-box">
+                    <h3 style="margin-bottom: 10px; color: var(--text);">Thông tin chi tiết</h3>
+                    <p style="white-space: pre-wrap;">${p.description || 'Chưa có mô tả cho sản phẩm này.'}</p>
+                </div>
+                
+                <div class="action-box">
+                    <input type="number" id="buy-qty" class="qty-input" value="1" min="1" max="${p.stock || 99}">
+                    <button class="btn btn-primary" style="flex: 1; font-size: 18px;" onclick="addToCartDetail()">
+                        🛒 Thêm Vào Giỏ Hàng
+                    </button>
+                </div>
+                
+                ${p.stock > 0 ? `<p style="margin-top:16px; color:var(--success); font-weight:bold;">Còn ${p.stock} sản phẩm trong kho</p>` : `<p style="margin-top:16px; color:var(--danger); font-weight:bold;">Hết hàng</p>`}
+            </div>
+        </div>
+    `;
+}
+
+function setMainMedia(type, url, el) {
+    document.querySelectorAll('.thumb-item').forEach(e => e.classList.remove('active'));
+    el.classList.add('active');
+    
+    const container = document.getElementById('main-media');
+    if(type === 'video') {
+        container.innerHTML = `<iframe src="${url}" frameborder="0" allowfullscreen></iframe>`;
+    } else {
+        container.innerHTML = `<img src="${url}">`;
+    }
+}
+
+function addToCartDetail() {
+    if(!currentProduct) return;
+    const qty = parseInt(document.getElementById('buy-qty').value) || 1;
+    Store.addToCart(currentProduct.id, qty);
+}
+
+document.addEventListener('DOMContentLoaded', renderDetail);
+</script>
+</body>
+</html>

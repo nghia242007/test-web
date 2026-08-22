@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản Trị Hệ Thống - CapySITO</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <style>
+        .admin-layout { display: grid; grid-template-columns: 260px 1fr; min-height: 100vh; }
+        
+        .sidebar { background: rgba(5, 8, 17, 0.9); border-right: 1px solid var(--border); padding: 24px; position: sticky; top: 0; height: 100vh; backdrop-filter: blur(20px); }
+        .sidebar-logo { display: flex; align-items: center; gap: 12px; font-size: 22px; font-weight: 900; color: var(--text); margin-bottom: 40px; text-decoration: none; }
+        
+        .sidebar-menu { list-style: none; }
+        .sidebar-menu li { margin-bottom: 8px; }
+        .sidebar-menu a { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: var(--radius-sm); color: var(--text-muted); text-decoration: none; font-size: 15px; font-weight: 700; transition: all 0.3s; cursor: pointer; }
+        .sidebar-menu a:hover, .sidebar-menu a.active { background: rgba(6,182,212,0.15); color: var(--primary); box-shadow: inset 4px 0 0 var(--primary); }
+        
+        .main-content { padding: 40px; max-height: 100vh; overflow-y: auto; }
+        
+        /* Stats Grid */
+        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-bottom: 40px; }
+        .stat-card { background: var(--bg-card); border: 1px solid var(--border); padding: 24px; border-radius: var(--radius-lg); backdrop-filter: blur(15px); }
+        .stat-card h3 { font-size: 32px; font-weight: 900; margin-bottom: 8px; color: var(--text); }
+        .stat-card p { color: var(--text-muted); font-weight: 600; font-size: 14px; text-transform: uppercase; }
+        
+        /* Tables */
+        .admin-panel { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; backdrop-filter: blur(15px); margin-bottom: 30px; }
+        .panel-header { padding: 20px 24px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+        .panel-header h2 { font-size: 18px; font-weight: 800; }
+        
+        .data-table { width: 100%; border-collapse: collapse; }
+        .data-table th, .data-table td { padding: 16px 24px; text-align: left; border-bottom: 1px solid var(--border); font-size: 14px; }
+        .data-table th { background: rgba(0,0,0,0.2); color: var(--text-muted); font-weight: 800; font-size: 13px; text-transform: uppercase; }
+        .data-table tr:hover { background: rgba(255,255,255,0.02); }
+        .data-table img { width: 40px; height: 40px; border-radius: 8px; object-fit: cover; }
+        
+        /* Tabs */
+        .tab-content { display: none; animation: fadeIn 0.4s ease; }
+        .tab-content.active { display: block; }
+        
+        /* Modal */
+        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(5px); display: none; align-items: center; justify-content: center; z-index: 9999; }
+        .modal-overlay.active { display: flex; }
+        .modal-box { background: var(--bg-dark); border: 1px solid var(--border); border-radius: var(--radius-lg); width: 100%; max-width: 600px; max-height: 90vh; overflow-y: auto; box-shadow: var(--shadow-glow); }
+        .modal-header { padding: 20px 24px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+        .modal-header h3 { font-size: 20px; font-weight: 800; }
+        .modal-close { background: none; border: none; color: var(--text-muted); font-size: 24px; cursor: pointer; transition: color 0.3s; }
+        .modal-close:hover { color: var(--danger); }
+        .modal-body { padding: 24px; }
+        .modal-footer { padding: 20px 24px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 12px; }
+
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+    </style>
+</head>
+<body>
+
+<div class="admin-layout">
+    <aside class="sidebar">
+        <a href="index.html" class="sidebar-logo">
+            <div style="width: 40px; height: 40px; background: var(--primary); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; box-shadow: var(--shadow-glow);">CS</div>
+            CapySITO
+        </a>
+        <ul class="sidebar-menu">
+            <li><a class="active" onclick="switchTab('dashboard', this)">📊 Tổng quan</a></li>
+            <li><a onclick="switchTab('store', this)">🎮 Cửa Hàng</a></li>
+            <li><a onclick="switchTab('orders', this)">📦 Đơn hàng</a></li>
+            <li><a href="index.html" style="margin-top: 40px; color: var(--danger);">🏠 Thoát Admin</a></li>
+        </ul>
+    </aside>
+
+    <main class="main-content">
+        
+        <!-- TAB: DASHBOARD -->
+        <div id="tab-dashboard" class="tab-content active">
+            <h1 style="font-size: 32px; font-weight: 900; margin-bottom: 8px;">Dashboard Quản Trị</h1>
+            <p style="color: var(--text-muted); margin-bottom: 32px; font-weight: 600;">Xem nhanh tình hình hoạt động</p>
+
+            <div class="stats-grid">
+                <div class="stat-card" style="border-top: 4px solid var(--primary);">
+                    <h3 id="stat-prods">0</h3>
+                    <p>Sản Phẩm</p>
+                </div>
+                <div class="stat-card" style="border-top: 4px solid var(--success);">
+                    <h3 id="stat-orders">0</h3>
+                    <p>Đơn Hàng</p>
+                </div>
+                <div class="stat-card" style="border-top: 4px solid var(--accent);">
+                    <h3 id="stat-revenue" style="color: var(--accent);">0đ</h3>
+                    <p>Doanh Thu</p>
+                </div>
+                <div class="stat-card" style="border-top: 4px solid var(--warning);">
+                    <h3 id="stat-users">0</h3>
+                    <p>Khách Hàng</p>
+                </div>
+            </div>
+
+            <div class="admin-panel">
+                <div class="panel-header">
+                    <h2>📦 Đơn hàng gần đây</h2>
+                </div>
+                <table class="data-table">
+                    <thead><tr><th>Mã Đơn</th><th>Khách Hàng</th><th>Số Tiền</th><th>Trạng Thái</th></tr></thead>
+                    <tbody id="recent-orders-body"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- TAB: STORE (Categories & Products Drill-down) -->
+        <div id="tab-store" class="tab-content">
+            
+            <!-- VIEW 1: Categories -->
+            <div id="view-categories">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px;">
+                    <div>
+                        <h1 style="font-size: 32px; font-weight: 900; margin-bottom: 8px;">Quản lý Cửa Hàng</h1>
+                        <p style="color: var(--text-muted); font-weight: 600;">Tạo danh mục Game và truy cập vào bên trong để quản lý sản phẩm</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="openCategoryModal()">+ Thêm Danh Mục (Game)</button>
+                </div>
+
+                <div class="admin-panel">
+                    <table class="data-table">
+                        <thead><tr><th>Tên Game</th><th>Mã ID</th><th>Số Lượng SP</th><th>Hành động</th></tr></thead>
+                        <tbody id="categories-table-body"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- VIEW 2: Products Inside a Category -->
+            <div id="view-products" style="display: none;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px;">
+                    <div>
+                        <button class="btn btn-outline btn-sm" style="margin-bottom: 16px;" onclick="showCategoryView()">⬅ Quay lại Danh mục Game</button>
+                        <h1 style="font-size: 32px; font-weight: 900; margin-bottom: 8px;">Sản Phẩm: <span id="current-cat-name" style="color: var(--primary);">Game</span></h1>
+                        <p style="color: var(--text-muted); font-weight: 600;">Quản lý các tài khoản, vật phẩm bên trong Game này</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="openProductModalForCurrentCat()">+ Thêm SP mới vào Game này</button>
+                </div>
+
+                <div class="admin-panel">
+                    <table class="data-table">
+                        <thead><tr><th>Ảnh</th><th>Tên SP</th><th>Phân loại nhỏ</th><th>Giá</th><th>Tồn kho</th><th>Hành động</th></tr></thead>
+                        <tbody id="products-table-body"></tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- TAB: ORDERS -->
+        <div id="tab-orders" class="tab-content">
+            <h1 style="font-size: 32px; font-weight: 900; margin-bottom: 8px;">Quản lý Đơn Hàng</h1>
+            <p style="color: var(--text-muted); margin-bottom: 32px; font-weight: 600;">Xử lý yêu cầu mua hàng của khách</p>
+
+            <div class="admin-panel">
+                <table class="data-table">
+                    <thead><tr><th>Mã Đơn</th><th>Khách</th><th>Chi tiết</th><th>Tổng Tiền</th><th>Trạng thái</th></tr></thead>
+                    <tbody id="orders-table-body"></tbody>
+                </table>
+            </div>
+        </div>
+        
+    </main>
+</div>
+
+<!-- Modal: Category -->
+<div class="modal-overlay" id="category-modal">
+    <div class="modal-box" style="max-width: 400px;">
+        <div class="modal-header">
+            <h3 id="c-modal-title">Thêm Danh Mục (Game)</h3>
+            <button class="modal-close" onclick="closeCategoryModal()">×</button>
+        </div>
+        <div class="modal-body">
+            <input type="hidden" id="c-old-id">
+            <div class="form-group">
+                <label>ID/Mã Tên (viết liền không dấu, vd: bloxfruit)</label>
+                <input type="text" class="form-control" id="c-id" required>
+            </div>
+            <div class="form-group">
+                <label>Tên Hiển Thị (vd: Blox Fruit)</label>
+                <input type="text" class="form-control" id="c-name" required>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="closeCategoryModal()">Hủy</button>
+            <button class="btn btn-primary" onclick="saveCategory()">Lưu Lại</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Sản Phẩm -->
+<div class="modal-overlay" id="product-modal">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h3 id="modal-title">Thêm Sản Phẩm</h3>
+            <button class="modal-close" onclick="closeModal()">×</button>
+        </div>
+        <div class="modal-body">
+            <input type="hidden" id="p-id">
+            <div class="form-group">
+                <label>Tên Sản Phẩm</label>
+                <input type="text" class="form-control" id="p-name" required>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Danh mục (Game)</label>
+                    <select class="form-control" id="p-category">
+                        <!-- Render by JS -->
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Phân loại nhỏ (Vd: Túi mù, Giá rẻ...)</label>
+                    <input type="text" class="form-control" id="p-subcategory" placeholder="Tùy chọn">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Link Ảnh Chính (URL)</label>
+                <input type="text" class="form-control" id="p-image" required>
+            </div>
+            <div class="form-group">
+                <label>Các Ảnh Phụ (URLs, cách nhau dấu phẩy)</label>
+                <input type="text" class="form-control" id="p-images" placeholder="https://anh1.jpg, https://anh2.jpg">
+            </div>
+            <div class="form-group">
+                <label>Link Video Youtube (Tùy chọn)</label>
+                <input type="text" class="form-control" id="p-video" placeholder="Ví dụ: https://www.youtube.com/embed/xxxxx">
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Giá Bán (VNĐ)</label>
+                    <input type="number" class="form-control" id="p-price" required>
+                </div>
+                <div class="form-group">
+                    <label>Số lượng kho</label>
+                    <input type="number" class="form-control" id="p-stock" value="10">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Giá Cũ (Tùy chọn)</label>
+                    <input type="number" class="form-control" id="p-oldprice">
+                </div>
+                <div class="form-group">
+                    <label>Tags (Cách bằng dấu phẩy)</label>
+                    <input type="text" class="form-control" id="p-tags">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>Badge (HOT, SALE, NEW...)</label>
+                <input type="text" class="form-control" id="p-badge" placeholder="Tùy chọn">
+            </div>
+            <div class="form-group">
+                <label>Mô tả chi tiết</label>
+                <textarea class="form-control" id="p-desc" style="min-height: 100px;"></textarea>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="closeModal()">Hủy</button>
+            <button class="btn btn-primary" onclick="saveProduct()">Lưu Lại</button>
+        </div>
+    </div>
+</div>
+
+<script src="assets/js/app.js"></script>
+<script>
+let currentAdminCatId = null;
+
+document.addEventListener('DOMContentLoaded', () => {
+    const user = Store.getCurrentUser();
+    if (!user || user.role !== 'admin') {
+        window.location.href = 'login.html';
+        return;
+    }
+    loadData();
+});
+
+function switchTab(tabId, el) {
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    document.getElementById('tab-' + tabId).classList.add('active');
+    document.querySelectorAll('.sidebar-menu a').forEach(a => a.classList.remove('active'));
+    el.classList.add('active');
+    
+    // Reset store view
+    if(tabId === 'store') {
+        showCategoryView();
+    } else {
+        loadData();
+    }
+}
+
+function loadData() {
+    const products = Store.getProducts();
+    const categories = Store.getCategories();
+    const orders = JSON.parse(localStorage.getItem('capysito_orders') || '[]');
+    const users = JSON.parse(localStorage.getItem('capysito_users') || '[]');
+    
+    // Stats
+    document.getElementById('stat-prods').innerText = products.length;
+    document.getElementById('stat-orders').innerText = orders.length;
+    document.getElementById('stat-users').innerText = users.length;
+    
+    const revenue = orders.filter(o => o.status === 'completed').reduce((sum, o) => sum + o.total, 0);
+    document.getElementById('stat-revenue').innerText = formatPrice(revenue);
+
+    // Dashboard Recent Orders
+    const recentOrders = orders.slice(0, 5);
+    document.getElementById('recent-orders-body').innerHTML = recentOrders.map(o => `
+        <tr>
+            <td style="color:var(--primary); font-weight:700;">${o.id}</td>
+            <td>${o.fullname}</td>
+            <td style="color:var(--accent); font-weight:800;">${formatPrice(o.total)}</td>
+            <td>${getStatusBadge(o.status)}</td>
+        </tr>
+    `).join('') || '<tr><td colspan="4" style="text-align:center;">Chưa có đơn hàng</td></tr>';
+
+    // Categories Table (Store Tab)
+    document.getElementById('categories-table-body').innerHTML = categories.map(c => {
+        const pCount = products.filter(p => p.category === c.id).length;
+        return `
+        <tr>
+            <td style="color:var(--primary); font-weight:900; font-size: 16px;">${c.name}</td>
+            <td>${c.id}</td>
+            <td><span class="badge badge-sale">${pCount} sản phẩm</span></td>
+            <td>
+                <button class="btn btn-primary btn-sm" onclick="openCategoryProducts('${c.id}', '${c.name.replace(/'/g, "\\'")}')">Mở quản lý</button>
+                <button class="btn btn-outline btn-sm" onclick="editCategory('${c.id}')">Sửa Tên</button>
+                <button class="btn btn-outline btn-sm" style="color:var(--danger); border-color:rgba(239,68,68,0.3);" onclick="deleteCategory('${c.id}')">Xóa</button>
+            </td>
+        </tr>
+        `;
+    }).join('');
+
+    // If currently viewing a category, re-render its products
+    if(currentAdminCatId) {
+        renderAdminProducts();
+    }
+
+    // Orders Table
+    document.getElementById('orders-table-body').innerHTML = orders.map(o => `
+        <tr>
+            <td style="color:var(--primary); font-weight:700;">${o.id}</td>
+            <td><div>${o.fullname}</div><div style="font-size:12px; color:var(--text-muted);">${o.phone}</div></td>
+            <td>${o.items.length} món (${o.payment.toUpperCase()})</td>
+            <td style="color:var(--accent); font-weight:800;">${formatPrice(o.total)}</td>
+            <td>
+                <select class="form-control" style="padding:6px; font-size:13px;" onchange="updateOrderStatus('${o.id}', this.value)">
+                    <option value="pending" ${o.status === 'pending' ? 'selected' : ''}>Chờ duyệt</option>
+                    <option value="completed" ${o.status === 'completed' ? 'selected' : ''}>Hoàn thành</option>
+                    <option value="cancelled" ${o.status === 'cancelled' ? 'selected' : ''}>Đã hủy</option>
+                </select>
+            </td>
+        </tr>
+    `).join('') || '<tr><td colspan="5" style="text-align:center;">Chưa có đơn hàng</td></tr>';
+}
+
+function getStatusBadge(status) {
+    if(status === 'completed') return '<span class="badge badge-new">Hoàn Thành</span>';
+    if(status === 'cancelled') return '<span class="badge badge-hot">Đã Hủy</span>';
+    return '<span class="badge badge-sale">Chờ Duyệt</span>';
+}
+
+// ==== Store Tab Navigation Logic ====
+function openCategoryProducts(catId, catName) {
+    currentAdminCatId = catId;
+    document.getElementById('current-cat-name').innerText = catName;
+    document.getElementById('view-categories').style.display = 'none';
+    document.getElementById('view-products').style.display = 'block';
+    renderAdminProducts();
+}
+
+function showCategoryView() {
+    currentAdminCatId = null;
+    document.getElementById('view-products').style.display = 'none';
+    document.getElementById('view-categories').style.display = 'block';
+    loadData();
+}
+
+function renderAdminProducts() {
+    const products = Store.getProducts().filter(p => p.category === currentAdminCatId);
+    document.getElementById('products-table-body').innerHTML = products.map(p => `
+        <tr>
+            <td><img src="${p.image}"></td>
+            <td style="font-weight:700; max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${p.name}</td>
+            <td>${p.subCategory || 'Khác'}</td>
+            <td style="color:var(--accent); font-weight:800;">${formatPrice(p.price)}</td>
+            <td>${p.stock}</td>
+            <td>
+                <button class="btn btn-outline btn-sm" onclick="editProduct('${p.id}')">Sửa</button>
+                <button class="btn btn-outline btn-sm" style="color:var(--danger); border-color:rgba(239,68,68,0.3);" onclick="deleteProduct('${p.id}')">Xóa</button>
+            </td>
+        </tr>
+    `).join('') || '<tr><td colspan="6" style="text-align:center; padding: 40px;">Game này chưa có sản phẩm nào. Hãy thêm mới nhé!</td></tr>';
+}
+
+// ==== Category Logic ====
+function openCategoryModal() {
+    document.getElementById('c-modal-title').innerText = 'Thêm Danh Mục Game';
+    document.getElementById('c-old-id').value = '';
+    document.getElementById('c-id').value = '';
+    document.getElementById('c-name').value = '';
+    document.getElementById('category-modal').classList.add('active');
+}
+
+function editCategory(id) {
+    const cats = Store.getCategories();
+    const c = cats.find(x => x.id === id);
+    if(!c) return;
+    document.getElementById('c-modal-title').innerText = 'Sửa Tên Game';
+    document.getElementById('c-old-id').value = c.id;
+    document.getElementById('c-id').value = c.id;
+    document.getElementById('c-name').value = c.name;
+    document.getElementById('category-modal').classList.add('active');
+}
+
+function closeCategoryModal() {
+    document.getElementById('category-modal').classList.remove('active');
+}
+
+function saveCategory() {
+    const oldId = document.getElementById('c-old-id').value;
+    const newId = document.getElementById('c-id').value.trim().toLowerCase().replace(/\s+/g, '-');
+    const name = document.getElementById('c-name').value.trim();
+    if(!newId || !name) return showToast('Vui lòng nhập đủ thông tin!', 'error');
+
+    let cats = Store.getCategories();
+    
+    if(oldId) {
+        const idx = cats.findIndex(c => c.id === oldId);
+        cats[idx] = {id: newId, name: name};
+        let prods = Store.getProducts();
+        prods = prods.map(p => { if(p.category === oldId) p.category = newId; return p; });
+        Store.saveProducts(prods);
+        if(currentAdminCatId === oldId) currentAdminCatId = newId;
+    } else {
+        if(cats.some(c => c.id === newId)) return showToast('ID đã tồn tại!', 'error');
+        cats.push({id: newId, name: name});
+    }
+    
+    Store.saveCategories(cats);
+    showToast('Lưu danh mục thành công!', 'success');
+    closeCategoryModal();
+    loadData();
+}
+
+function deleteCategory(id) {
+    const pCount = Store.getProducts().filter(p => p.category === id).length;
+    if(pCount > 0) {
+        alert('Game này đang có ' + pCount + ' sản phẩm bên trong! Vui lòng xóa hết hoặc chuyển sản phẩm đi nơi khác trước khi xóa Game.');
+        return;
+    }
+    if(confirm('Bạn có chắc chắn muốn xóa Game này khỏi hệ thống?')) {
+        const cats = Store.getCategories().filter(c => c.id !== id);
+        Store.saveCategories(cats);
+        showToast('Đã xóa Game', 'success');
+        loadData();
+    }
+}
+
+// ==== Product Modal Logic ====
+function openProductModalForCurrentCat() {
+    openProductModal();
+    // Preselect current category
+    const sel = document.getElementById('p-category');
+    if(currentAdminCatId) sel.value = currentAdminCatId;
+}
+
+function openProductModal() {
+    document.getElementById('modal-title').innerText = 'Thêm Sản Phẩm Mới';
+    document.getElementById('p-id').value = '';
+    document.getElementById('p-name').value = '';
+    document.getElementById('p-subcategory').value = '';
+    document.getElementById('p-image').value = '';
+    document.getElementById('p-images').value = '';
+    document.getElementById('p-video').value = '';
+    document.getElementById('p-desc').value = '';
+    document.getElementById('p-price').value = '';
+    document.getElementById('p-oldprice').value = '';
+    document.getElementById('p-tags').value = '';
+    document.getElementById('p-badge').value = '';
+    
+    renderCategorySelect('');
+    document.getElementById('product-modal').classList.add('active');
+}
+
+function editProduct(id) {
+    const p = Store.getProduct(id);
+    if(!p) return;
+    document.getElementById('modal-title').innerText = 'Sửa Sản Phẩm';
+    document.getElementById('p-id').value = p.id;
+    document.getElementById('p-name').value = p.name;
+    document.getElementById('p-subcategory').value = p.subCategory || '';
+    document.getElementById('p-image').value = p.image;
+    document.getElementById('p-images').value = (p.images || []).join(', ');
+    document.getElementById('p-video').value = p.video || '';
+    document.getElementById('p-desc').value = p.description || '';
+    document.getElementById('p-stock').value = p.stock;
+    document.getElementById('p-price').value = p.price;
+    document.getElementById('p-oldprice').value = p.oldPrice || '';
+    document.getElementById('p-tags').value = (p.tags || []).join(', ');
+    document.getElementById('p-badge').value = p.badgeText || '';
+    
+    renderCategorySelect(p.category);
+    document.getElementById('product-modal').classList.add('active');
+}
+
+function renderCategorySelect(selectedCat) {
+    const cats = Store.getCategories();
+    const sel = document.getElementById('p-category');
+    sel.innerHTML = cats.map(c => `<option value="${c.id}" ${c.id === selectedCat ? 'selected' : ''}>${c.name}</option>`).join('');
+}
+
+function closeModal() {
+    document.getElementById('product-modal').classList.remove('active');
+}
+
+function saveProduct() {
+    const id = document.getElementById('p-id').value || 'p_' + Date.now();
+    const prods = Store.getProducts();
+    const idx = prods.findIndex(p => p.id === id);
+    
+    const newProd = {
+        id: id,
+        name: document.getElementById('p-name').value,
+        image: document.getElementById('p-image').value || 'https://via.placeholder.com/400x300',
+        images: document.getElementById('p-images').value.split(',').map(s=>s.trim()).filter(s=>s),
+        video: document.getElementById('p-video').value.trim(),
+        description: document.getElementById('p-desc').value.trim(),
+        category: document.getElementById('p-category').value,
+        subCategory: document.getElementById('p-subcategory').value.trim(),
+        stock: parseInt(document.getElementById('p-stock').value) || 0,
+        price: parseInt(document.getElementById('p-price').value) || 0,
+        oldPrice: parseInt(document.getElementById('p-oldprice').value) || null,
+        tags: document.getElementById('p-tags').value.split(',').map(t=>t.trim()).filter(t=>t),
+        badge: document.getElementById('p-badge').value ? 'hot' : '',
+        badgeText: document.getElementById('p-badge').value
+    };
+    
+    if(idx > -1) prods[idx] = newProd;
+    else prods.unshift(newProd);
+    
+    Store.saveProducts(prods);
+    showToast('Lưu sản phẩm thành công!', 'success');
+    closeModal();
+    loadData();
+}
+
+function deleteProduct(id) {
+    if(confirm('Bạn có chắc chắn muốn xóa sản phẩm này?')) {
+        const prods = Store.getProducts().filter(p => p.id !== id);
+        Store.saveProducts(prods);
+        showToast('Đã xóa sản phẩm', 'success');
+        loadData();
+    }
+}
+</script>
+</body>
+</html>
