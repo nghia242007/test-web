@@ -8,7 +8,8 @@ async function start() {
   const test = process.argv.includes('--check');
   const password = process.env.ADMIN_PASSWORD || randomBytes(12).toString('base64url');
   const db = test ? ':memory:' : (process.env.SHOP_DB || join(__dirname, 'moc.sqlite'));
-  const server = createShop(db, password);
+  const preview = process.argv.includes('--preview');
+  const server = createShop(db, password, false, preview);
   const host = '127.0.0.1';
   const listen = port => new Promise((resolve, reject) => {
     function ready() {
@@ -46,6 +47,7 @@ async function start() {
     server.close();
     return;
   }
+  if (preview) console.log('Đang xem trước. Trình duyệt sẽ tải lại khi bạn lưu tệp giao diện.');
   console.log('Trang quản trị: ' + url + '#admin');
   if (!process.env.ADMIN_PASSWORD) console.log('Mật khẩu quản trị cho lần chạy này: ' + password);
   console.log('Giữ cửa sổ này mở. Nhấn Ctrl+C để dừng máy chủ.');
@@ -58,5 +60,5 @@ async function start() {
 }
 start().catch(error => {
   console.error('Không khởi động được cửa hàng.', error.message);
-  process.exitCode = 1;
+  process.exit(1);
 });

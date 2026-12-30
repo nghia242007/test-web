@@ -26,6 +26,9 @@ jobs:
         env:
           BROWSER_CHANNEL: chrome
           CHECK_PHOTOS: '1'
+      - run: node test/preview.cjs
+        env:
+          BROWSER_CHANNEL: chrome
       - uses: actions/upload-artifact@v6
         with:
           name: moc-shop
@@ -36,7 +39,7 @@ jobs:
             moc-shop/demo/*.jpg
             moc-shop/demo/sample.sqlite
             moc-shop/*.js
-            moc-shop/MO-CUA-HANG.cmd
+            moc-shop/*.cmd
             moc-shop/schema.sql
             moc-shop/package.json
             moc-shop/README.md
@@ -74,7 +77,7 @@ jobs:
         shell: pwsh
         run: |
           [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
-          $output = & .\shop\MO-CUA-HANG.cmd --check
+          $output = & .\shop\MO-CUA-HANG.cmd --check --preview
           $output | Write-Output
           if ($LASTEXITCODE -ne 0 -or ($output -join " ") -notmatch 'Cửa hàng đã sẵn sàng: http://127\.0\.0\.1:\d+/') {
             throw "Startup or UTF-8 output test failed"
@@ -82,7 +85,7 @@ jobs:
           $listener = [System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Loopback,3000)
           $listener.Start()
           try {
-            $output = & .\shop\MO-CUA-HANG.cmd --check
+            $output = & .\shop\MO-CUA-HANG.cmd --check --preview
             $output | Write-Output
             if ($LASTEXITCODE -ne 0 -or ($output -join " ") -notmatch 'Cổng 3000 đang bận') {
               throw "Fallback port or UTF-8 output test failed"

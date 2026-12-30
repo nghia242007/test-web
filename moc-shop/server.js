@@ -6,11 +6,12 @@ const { readFileSync, existsSync } = require('node:fs');
 const path = require('node:path');
 const { check, field, buyer, quote, product } = require('./model');
 const seed = require('./seed');
+const liveReload = require('./live');
 const read = file => readFileSync(path.join(__dirname, file), 'utf8');
 const states = ['Chờ xác nhận', 'Đã xác nhận', 'Đang giao', 'Hoàn thành', 'Đã hủy'];
 const hash = s => createHash('sha256').update(s).digest();
 
-function createShop(filename, password, secure = false) {
+function createShop(filename, password, secure = false, preview = false) {
   check(typeof password === 'string' && password.length >= 12, 'Đặt ADMIN_PASSWORD dài ít nhất 12 ký tự.');
   const db = new DatabaseSync(filename);
   const sql = query => db.prepare(query);
@@ -119,12 +120,17 @@ function createShop(filename, password, secure = false) {
     return { ok: true };
   }
 
-  const assets = new Map([
-    ['/', ['text/html', read('public/index.html')]],
-    ['/style.css', ['text/css', read('public/style.css')]],
-    ['/catalog.js', ['text/javascript', read('public/catalog.js')]],
-    ['/app.js', ['text/javascript', read('public/app.js')]]
+  const watching = preview ? liveReload(__dirname) : null;
+  const publicPages = new Map([
+    ['/', ['text/html', 'public/index.html']],
+    ['/style.css', ['text/css', 'public/style.css']],
+    ['/catalog.js', ['text/javascript', 'public/catalog.js']],
+    ['/app.js', ['text/javascript', 'public/app.js']]
   ]);
+  const assets = new Map([...publicPages].map(([url,[type,file]]) => [url,[type,read(file)]]));
+  if (preview) {
+    publicPages.set('/__preview/client.js', ['text/javascript', 'public/preview.js']);
+  }
   const photoDir = path.join(__dirname, 'demo');
   if (existsSync(photoDir)) {
     for (const file of require('node:fs').readdirSync(photoDir)) {
@@ -138,10 +144,23 @@ function createShop(filename, password, secure = false) {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'no-referrer');
     res.setHeader('Cache-Control', 'no-store');
-    const file = req.method === 'GET' && assets.get(req.url);
-    if (file) {
-      res.setHeader('Content-Type', file[0] === 'image/jpeg' ? file[0] : file[0] + '; charset=utf-8');
-      return res.end(file[1]);
+    if (req.method === 'GET') {
+      if (watching && req.url === '/__preview/events') return watching.connect(req, res);
+      const fresh = preview && publicPages.get(req.url);
+      try {
+        const file = fresh ? [fresh[0],read(fresh[1])] : assets.get(req.url);
+        if (file) {
+          res.setHeader('Content-Type', file[0] === 'image/jpeg' ? file[0] : file[0] + '; charset=utf-8');
+          if (preview && req.url === '/') {
+            return res.end(file[1].replace('</body>', '<script src="/__preview/client.js"></script></body>'));
+          }
+          return res.end(file[1]);
+        }
+      } catch (error) {
+        console.error(error.message);
+        res.writeHead(503, { 'Content-Type': 'text/plain; charset=utf-8' });
+        return res.end('Giao diện đang được lưu. Vui lòng tải lại trang.');
+      }
     }
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
     try {
@@ -166,13 +185,20 @@ function createShop(filename, password, secure = false) {
       res.end(JSON.stringify({ error: error.status ? error.message : 'Lỗi máy chủ. Vui lòng thử lại.' }));
     }
   });
+  if (watching) {
+    const close = server.close.bind(server);
+    server.close = (...args) => {
+      watching.close();
+      return close(...args);
+    };
+  }
   server.once('close', () => db.close());
   return server;
 }
 
 if (require.main === module) {
-  const { ADMIN_PASSWORD, PORT = '3000', HTTPS_PROXY_ENABLED, SHOP_DB } = process.env;
-  createShop(SHOP_DB || path.join(__dirname, 'moc.sqlite'), ADMIN_PASSWORD, HTTPS_PROXY_ENABLED === '1')
+  const { ADMIN_PASSWORD, PORT = '3000', HTTPS_PROXY_ENABLED, SHOP_DB, MOC_PREVIEW } = process.env;
+  createShop(SHOP_DB || path.join(__dirname, 'moc.sqlite'), ADMIN_PASSWORD, HTTPS_PROXY_ENABLED === '1', MOC_PREVIEW === '1')
     .listen(Number(PORT), '127.0.0.1', () => console.log('Mộc • http://127.0.0.1:' + PORT));
 }
 module.exports = createShop;

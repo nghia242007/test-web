@@ -9,6 +9,21 @@ Website tiếng Việt cho một cửa hàng, giá VNĐ, miễn phí vận chuy�
 3. Trình duyệt sẽ mở sau khi máy chủ kiểm tra được trang chủ và danh sách sản phẩm. Nếu trình duyệt chưa mở, sao chép địa chỉ cạnh dòng **Cửa hàng đã sẵn sàng**. Cổng mặc định là 3000, cổng khác được chọn tự động nếu cần.
 4. Giữ cửa sổ lệnh mở. Mật khẩu quản trị được tạo mới sau mỗi lần mở nếu chưa đặt ADMIN_PASSWORD. Không chia sẻ ảnh có mật khẩu. Nhấn Ctrl+C để dừng. Dữ liệu lưu trong moc.sqlite tại thư mục đã giải nén. Khi chuyển bản cài, dừng máy chủ và sao lưu dữ liệu cũ trước.
 
+## Vừa xem vừa chỉnh sửa
+
+Sau khi giải nén gói dành cho Windows, nhấp đúp **XEM-VA-SUA.cmd**. Nếu lệnh `code` đã có trong PATH, tệp sẽ mở thư mục bằng VS Code. Bạn cũng có thể mở thư mục chứa `server.js` trong trình soạn thảo của mình. Website sẽ mở trong trình duyệt sau khi máy chủ khởi động. Dùng Win+← và Win+→ để đặt hai cửa sổ cạnh nhau.
+
+| Muốn thay đổi | Chỉnh ở đâu |
+|---|---|
+| Màu sắc, chữ, khoảng cách | `public/style.css` |
+| Tiêu đề, chân trang và menu | `public/index.html` |
+| Banner, nội dung trang chủ và giao diện từng trang | `public/app.js` |
+| Tên, giá, ảnh sản phẩm, đơn hàng | Trang **Quản trị** trên website |
+
+Nhấn Ctrl+S sau khi sửa một tệp giao diện. Trình duyệt tự tải lại trang, giữ giỏ hàng đã lưu, nhưng có thể làm mất nội dung đang nhập trong biểu mẫu. Khi chỉnh `server.js` hoặc các tệp máy chủ, dừng rồi mở lại máy chủ. Thay đổi sản phẩm thực hiện trong trang Quản trị để cập nhật SQLite ngay.
+
+Nếu dùng mã nguồn có sẵn Node.js 24, có thể chạy `node localhost.js --preview` trong thư mục dự án. Chế độ xem trước chạy trên máy của bạn. Nếu muốn mình sửa giao diện cùng bạn, hãy gửi ảnh khoanh vùng hoặc ghi tên trang, dòng chữ đang thấy và nội dung muốn đổi. Nếu muốn mình đọc tiếp phần bạn đã sửa, hãy đẩy thay đổi lên một nhánh GitHub riêng rồi gửi tên nhánh hoặc liên kết commit. Bạn cũng có thể kéo thả tệp đã sửa vào chat.
+
 ## Chạy thủ công trên Windows
 
 Cài [Node.js 24 LTS](https://nodejs.org/) có kèm npm. Dùng một trong hai cách lấy mã.
