@@ -73,13 +73,20 @@ jobs:
       - name: Check Windows launcher, home page and products
         shell: pwsh
         run: |
-          & .\shop\MO-CUA-HANG.cmd --check
-          if ($LASTEXITCODE -ne 0) { throw "Startup test failed" }
+          [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+          $output = & .\shop\MO-CUA-HANG.cmd --check
+          $output | Write-Output
+          if ($LASTEXITCODE -ne 0 -or ($output -join " ") -notmatch 'Cửa hàng đã sẵn sàng: http://127\.0\.0\.1:\d+/') {
+            throw "Startup or UTF-8 output test failed"
+          }
           $listener = [System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Loopback,3000)
           $listener.Start()
           try {
-            & .\shop\MO-CUA-HANG.cmd --check
-            if ($LASTEXITCODE -ne 0) { throw "Fallback port failed" }
+            $output = & .\shop\MO-CUA-HANG.cmd --check
+            $output | Write-Output
+            if ($LASTEXITCODE -ne 0 -or ($output -join " ") -notmatch 'Cổng 3000 đang bận') {
+              throw "Fallback port or UTF-8 output test failed"
+            }
           } finally {
             $listener.Stop()
           }

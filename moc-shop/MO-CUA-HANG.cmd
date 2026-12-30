@@ -1,9 +1,10 @@
 @echo off
 setlocal
-title Moc Shop - Localhost
+chcp 65001 >nul
+title Mộc - Cửa hàng
 cd /d "%~dp0"
 if not exist "localhost.js" (
-  echo Vui long giai nen toan bo tep ZIP truoc khi chay.
+  echo Vui lòng giải nén toàn bộ tệp ZIP trước khi chạy.
   pause
   exit /b 1
 )
@@ -11,13 +12,13 @@ set "runtime=node.exe"
 if exist "runtime\node.exe" set "runtime=%~dp0runtime\node.exe"
 "%runtime%" -e "require('node:sqlite')" >nul 2>&1
 if errorlevel 1 (
-  echo Thieu Node.js 24. Hay dung goi moc-windows-x64 hoac cai Node.js 24 LTS tu https://nodejs.org
+  echo Không tìm thấy Node.js hỗ trợ SQLite. Hãy dùng gói moc-windows-x64 hoặc cài Node.js 24 LTS từ https://nodejs.org
   pause
   exit /b 1
 )
 "%runtime%" localhost.js %*
 if errorlevel 1 (
-  echo Vui long gui dong loi ben tren de duoc ho tro. Khong gui mat khau.
+  echo Vui lòng gửi dòng lỗi bên trên để mình kiểm tra. Hãy che mật khẩu trước khi gửi.
   pause
   exit /b 1
 )

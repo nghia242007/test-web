@@ -6,7 +6,7 @@ Website tiếng Việt cho một cửa hàng, giá VNĐ, miễn phí vận chuy�
 
 1. Vào [lần chạy GitHub Actions thành công mới nhất](https://github.com/nghia242007/test-web/actions?query=branch%3Amoc-shop), đăng nhập GitHub và tải **moc-windows-x64** trong mục Artifacts. Gói này đã kèm Node.js 24, ảnh và cơ sở dữ liệu mẫu.
 2. Chọn **Extract All / Giải nén tất cả** vào một thư mục có quyền ghi. Mở thư mục vừa giải nén và nhấp đúp **MO-CUA-HANG.cmd**. Không chạy từ bên trong tệp ZIP.
-3. Trình duyệt sẽ mở sau khi máy chủ kiểm tra được trang chủ và danh sách sản phẩm. Nếu trình duyệt chưa mở, sao chép địa chỉ cạnh dòng **Cua hang da san sang**. Cổng mặc định là 3000, cổng khác được chọn tự động nếu cần.
+3. Trình duyệt sẽ mở sau khi máy chủ kiểm tra được trang chủ và danh sách sản phẩm. Nếu trình duyệt chưa mở, sao chép địa chỉ cạnh dòng **Cửa hàng đã sẵn sàng**. Cổng mặc định là 3000, cổng khác được chọn tự động nếu cần.
 4. Giữ cửa sổ lệnh mở. Mật khẩu quản trị được tạo mới sau mỗi lần mở nếu chưa đặt ADMIN_PASSWORD. Không chia sẻ ảnh có mật khẩu. Nhấn Ctrl+C để dừng. Dữ liệu lưu trong moc.sqlite tại thư mục đã giải nén. Khi chuyển bản cài, dừng máy chủ và sao lưu dữ liệu cũ trước.
 
 ## Chạy thủ công trên Windows
@@ -25,7 +25,7 @@ Trong PowerShell, chạy các lệnh sau. Nhập mật khẩu quản trị riên
 
 ```powershell
 node --version
-$credential = Get-Credential -UserName admin -Message 'Nhap mat khau quan tri (toi thieu 12 ky tu)'
+$credential = Get-Credential -UserName admin -Message 'Nhập mật khẩu quản trị (tối thiểu 12 ký tự)'
 $env:ADMIN_PASSWORD = $credential.GetNetworkCredential().Password
 node server.js
 ```

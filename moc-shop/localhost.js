@@ -27,7 +27,7 @@ async function start() {
     await listen(3000);
   } catch (error) {
     if (!['EADDRINUSE', 'EACCES'].includes(error.code)) throw error;
-    console.log('Cong 3000 dang ban. Dang chon cong khac...');
+    console.log('Cổng 3000 đang bận. Đang chọn cổng khác…');
     await listen(0);
   }
   const url = 'http://' + host + ':' + server.address().port + '/';
@@ -35,28 +35,28 @@ async function start() {
     for (const route of ['', 'api/store']) {
       const response = await fetch(url + route, { signal: AbortSignal.timeout(8000) });
       if (!response.ok) throw Error('HTTP ' + response.status + ' ' + route);
-      if (route && !Array.isArray((await response.json()).products)) throw Error('Khong doc duoc san pham');
+      if (route && !Array.isArray((await response.json()).products)) throw Error('Không đọc được danh sách sản phẩm.');
     }
   } catch (error) {
     server.close();
     throw error;
   }
-  console.log('Cua hang da san sang: ' + url);
+  console.log('Cửa hàng đã sẵn sàng: ' + url);
   if (test) {
     server.close();
     return;
   }
-  console.log('Quan tri: ' + url + '#admin');
-  if (!process.env.ADMIN_PASSWORD) console.log('Mat khau quan tri cho lan chay nay: ' + password);
-  console.log('Giu cua so nay mo. Nhan Ctrl+C de dung.');
+  console.log('Trang quản trị: ' + url + '#admin');
+  if (!process.env.ADMIN_PASSWORD) console.log('Mật khẩu quản trị cho lần chạy này: ' + password);
+  console.log('Giữ cửa sổ này mở. Nhấn Ctrl+C để dừng máy chủ.');
   if (process.platform === 'win32') {
     const explorer = join(process.env.SystemRoot || 'C:\\Windows', 'explorer.exe');
     const child = spawn(explorer, [url], { windowsHide: true, stdio: 'ignore' });
-    child.on('error', () => console.log('Hay mo dia chi cua hang trong trinh duyet.'));
+    child.on('error', () => console.log('Hãy mở địa chỉ cửa hàng trong trình duyệt.'));
     child.unref();
   }
 }
 start().catch(error => {
-  console.error('Khong khoi dong duoc cua hang.', error.message);
+  console.error('Không khởi động được cửa hàng.', error.message);
   process.exitCode = 1;
 });
