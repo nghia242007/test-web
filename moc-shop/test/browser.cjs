@@ -24,6 +24,25 @@ async function checkBrowser() {
         document.documentElement.scrollWidth <= innerWidth), 'Tràn ngang ở '+width+'px '+page.url());
       await page.goto(url);
       await page.waitForSelector('.hero');
+      if (process.env.CHECK_PHOTOS === '1') {
+        const count = await page.evaluate(async () => {
+          const {photos} = await (await fetch('/api/store')).json();
+          await Promise.all(photos.map(async url => {
+            const img = new Image();
+            img.src = url;
+            await img.decode();
+            if (img.naturalWidth < 100) throw new Error('Ảnh quá nhỏ '+url);
+          }));
+          return photos.length;
+        });
+        assert.equal(count, 11);
+        await page.click('nav [href="#shop"]');
+        await page.waitForSelector('.card');
+        assert.equal(await page.locator('.card img[src^="/demo/"]').count(), 8);
+        await page.click('.brand');
+        await page.waitForSelector('.hero img[src^="/demo/"]');
+        console.log('JPEG offline',count);
+      }
       await layout();
       await page.click('[data-slide="1"]');
       await page.getByText('Góc nhỏ,',{exact:false}).first().waitFor();

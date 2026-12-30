@@ -51,7 +51,7 @@ function change(id, qty) {
   else notify('Đã thêm vào giỏ hàng.');
 }
 function photoURL(url) {
-  const match = /^https:\/\/images\.unsplash\.com\/photo-(\d{13}-[a-f0-9]{12})\?/.exec(url);
+  const match = /^https:\/\/images\.unsplash\.com\/photo-(\d{10,13}-[a-f0-9]{12})\?/.exec(url);
   const local = match && '/demo/' + match[1] + '.jpg';
   return store.photos?.includes(local) ? local : url;
 }

@@ -69,7 +69,7 @@ npx.cmd playwright install chromium
 node test/browser.cjs
 ```
 
-Trên Linux hoặc macOS thay npm.cmd và npx.cmd bằng npm và npx. Bộ kiểm thử trình duyệt chặn yêu cầu ảnh bên ngoài để không phụ thuộc mạng. Tác vụ tạo gói tải riêng các ảnh mẫu và ghi kết quả vào nhật ký.
+Trên Linux hoặc macOS thay npm.cmd và npx.cmd bằng npm và npx. Bộ kiểm thử trình duyệt chặn yêu cầu ảnh bên ngoài để không phụ thuộc mạng. Tác vụ tạo gói tải riêng các ảnh mẫu. Với CHECK_PHOTOS=1, Chrome kiểm tra 11 ảnh ngoại tuyến và đường dẫn ảnh trên các thẻ sản phẩm.
 
 ## Vận hành
 

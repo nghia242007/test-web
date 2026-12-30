@@ -128,7 +128,7 @@ function createShop(filename, password, secure = false) {
   const photoDir = path.join(__dirname, 'demo');
   if (existsSync(photoDir)) {
     for (const file of require('node:fs').readdirSync(photoDir)) {
-      if (/^\d{13}-[a-f0-9]{12}\.jpg$/.test(file)) {
+      if (/^\d{10,13}-[a-f0-9]{12}\.jpg$/.test(file)) {
         assets.set('/demo/' + file, ['image/jpeg', readFileSync(path.join(photoDir, file))]);
       }
     }
