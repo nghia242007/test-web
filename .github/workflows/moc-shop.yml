@@ -21,6 +21,21 @@ jobs:
           node-version: 24
       - run: npm test
       - run: npm install --no-save --ignore-scripts playwright@1.56.1
+      - run: node demo.js
       - run: npm run test:browser
         env:
           BROWSER_CHANNEL: chrome
+      - uses: actions/upload-artifact@v4
+        with:
+          name: moc-shop
+          include-hidden-files: true
+          path: |
+            moc-shop/public/
+            moc-shop/test/
+            moc-shop/demo/*.jpg
+            moc-shop/demo/sample.sqlite
+            moc-shop/*.js
+            moc-shop/schema.sql
+            moc-shop/package.json
+            moc-shop/README.md
+            moc-shop/.gitignore

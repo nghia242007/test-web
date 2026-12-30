@@ -50,7 +50,12 @@ function change(id, qty) {
   if (location.hash === '#cart') render();
   else notify('Đã thêm vào giỏ hàng.');
 }
-const picture = p => `<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy">`;
+function photoURL(url) {
+  const match = /^https:\/\/images\.unsplash\.com\/photo-(\d{13}-[a-f0-9]{12})\?/.exec(url);
+  const local = match && '/demo/' + match[1] + '.jpg';
+  return store.photos?.includes(local) ? local : url;
+}
+const picture = p => `<img src="${esc(photoURL(p.image))}" alt="${esc(p.name)}" loading="lazy">`;
 document.addEventListener('error', event => {
   const img = event.target;
   if (img.tagName !== 'IMG' || img.src.startsWith('data:')) return;
@@ -77,7 +82,7 @@ function hero() {
   return `<div class="intro"><small>Nội thất đương đại</small>
     <h1>${title}<br><i>${accent}</i></h1><p>${description}</p>
     <a class="btn" href="#shop">Khám phá bộ sưu tập <span>→</span></a></div>
-    <div class="room"><img src="https://images.unsplash.com/photo-${photo}?auto=format&fit=crop&w=1500&q=85" alt="Phòng khách với nội thất tông màu tự nhiên">
+    <div class="room"><img src="${photoURL('https://images.unsplash.com/photo-'+photo+'?auto=format&fit=crop&w=1500&q=85')}" alt="Phòng khách với nội thất tông màu tự nhiên">
     <div class="slider"><button data-slide="-1" aria-label="Ảnh trước">←</button> 0${slide+1} / 03 <button data-slide="1" aria-label="Ảnh tiếp">→</button></div></div>`;
 }
 function home() {
@@ -180,7 +185,7 @@ async function render() {
   const pages = {
     home, shop, item:()=>item(id), cart:()=>basket(false), checkout:()=>basket(true),
     admin:adminPanel, about:()=>`<section class="split detail">
-      <img src="https://images.unsplash.com/photo-${slides[1][0]}?auto=format&fit=crop&w=1100" alt="Không gian sống của Mộc">
+      <img src="${photoURL('https://images.unsplash.com/photo-'+slides[1][0]+'?auto=format&fit=crop&w=1100')}" alt="Không gian sống của Mộc">
       <div><small>Về Mộc</small><h2>Nhà là nơi mình thảnh thơi.</h2>
       <p>Mộc chọn những món nội thất có thể sống cùng bạn qua nhiều năm. Một chiếc ghế vừa vặn, một chiếc bàn đủ rộng và ánh đèn ấm là khởi đầu cho một góc nhà quen thuộc.</p>
       <a href="#shop" class="btn">Xem sản phẩm →</a></div></section>`

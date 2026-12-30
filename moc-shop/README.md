@@ -1,0 +1,76 @@
+# Mộc | Cửa hàng nội thất
+
+Website tiếng Việt cho một cửa hàng, giá VNĐ, miễn phí vận chuyển và thanh toán khi nhận hàng. Thương hiệu, mô tả, giá và hình ảnh đều là dữ liệu minh họa. Dự án chạy độc lập với các tệp CapySITO ở thư mục gốc của kho.
+
+## Chạy trên Windows
+
+Cài [Node.js 24 LTS](https://nodejs.org/) có kèm npm. Dùng một trong hai cách lấy mã.
+
+- Tải gói **moc-shop** từ mục Artifacts của lần chạy [GitHub Actions](https://github.com/nghia242007/test-web/actions?query=branch%3Amoc-shop) thành công và giải nén. Mở PowerShell tại thư mục có `server.js` và `package.json`.
+- Hoặc dùng Git để lấy mã mới nhất và vào đúng thư mục.
+
+```powershell
+git clone --branch moc-shop --single-branch https://github.com/nghia242007/test-web.git test-web-moc
+Set-Location test-web-moc\moc-shop
+```
+
+Trong PowerShell, chạy các lệnh sau. Nhập mật khẩu quản trị riêng dài ít nhất 12 ký tự khi được hỏi. Giữ lại mật khẩu để đăng nhập.
+
+```powershell
+node --version
+$credential = Get-Credential -UserName admin -Message 'Nhap mat khau quan tri (toi thieu 12 ky tu)'
+$env:ADMIN_PASSWORD = $credential.GetNetworkCredential().Password
+node server.js
+```
+
+Trên macOS hoặc Linux, dùng Bash trong thư mục dự án.
+
+```bash
+read -rsp 'ADMIN_PASSWORD ' ADMIN_PASSWORD
+export ADMIN_PASSWORD
+node server.js
+```
+
+Không cần cài thư viện cho máy chủ. Mở [cửa hàng](http://127.0.0.1:3000) hoặc [trang quản trị](http://127.0.0.1:3000/#admin). Chỉ cần nhập mật khẩu đã đặt. Máy chủ phải đang chạy, mở trực tiếp HTML hay dùng GitHub Pages sẽ thiếu API. Dừng bằng Ctrl+C. Khi mở cửa sổ lệnh mới, hãy đặt lại biến môi trường. Nếu cổng bị chiếm, đặt `$env:PORT = '3100'` trước khi chạy và truy cập cổng 3100.
+
+## Dùng thử
+
+1. Tại Sản phẩm, tìm “ghe”, chọn Ghế và giá tối đa 2.000.000. Chọn một mẫu, xem mô tả và thêm vào giỏ.
+2. Mở giỏ, đổi số lượng, xóa hoặc thêm món. Giỏ được lưu trong trình duyệt. Điền họ tên, số điện thoại Việt Nam, địa chỉ cụ thể và kiểm tra tổng trước khi xác nhận. Trang trả về mã đơn và số tiền.
+3. Vào Quản trị ở cuối trang. Tại Đơn hàng, chọn Làm mới để xem đơn mới nhất. Kiểm tra sản phẩm, địa chỉ và chuyển trạng thái. Có thể hủy đơn bằng trạng thái Đã hủy.
+4. Trong Danh mục, thêm hoặc đổi tên. Chuyển hết sản phẩm trước khi xóa danh mục. Trong Sản phẩm, thêm tên, giá nguyên VNĐ, URL ảnh HTTPS trực tiếp và mô tả. Đánh dấu nổi bật để hiện trên trang chủ. Nếu chưa chọn món nào, trang chủ lấy bốn món đầu tiên.
+5. Đăng xuất sau khi dùng. Phiên quản trị kéo dài tối đa 8 giờ và kết thúc khi máy chủ khởi động lại.
+
+## Mã nguồn và dữ liệu
+
+| Tệp | Chức năng |
+|---|---|
+| public/index.html, style.css, app.js | Giao diện, điều hướng, giỏ hàng, đặt hàng và quản trị |
+| public/catalog.js | Lọc theo từ khóa không dấu, danh mục, giá và sắp xếp |
+| server.js, model.js | HTTP, kiểm tra dữ liệu, xác thực và tính tiền trên máy chủ |
+| schema.sql, seed.js | Cấu trúc SQLite, 4 danh mục và 8 sản phẩm ban đầu |
+| demo.js | Tạo bản SQLite mẫu và tải ảnh minh họa từ Unsplash |
+| test/ | Kiểm thử tự động API và trình duyệt |
+
+Lần đầu chạy tạo `moc.sqlite` cạnh server.js. Biến `SHOP_DB` cho phép đổi vị trí tệp. Các bảng categories, products và orders lưu danh mục, sản phẩm và đơn. Mỗi đơn giữ bản sao tên, đơn giá và số lượng trong cột JSON lines. Tổng tiền được tính lại trong giao dịch SQLite. Máy chủ từ chối giỏ có giá cũ. Gửi lại cùng mã yêu cầu sẽ trả lại cùng đơn.
+
+Gói Actions chứa `demo/sample.sqlite` riêng để xem bằng DB Browser for SQLite. Bản mẫu không có thông tin khách hàng. Nếu tải mã qua Git và muốn có ảnh dùng ngoại tuyến, chạy `node demo.js` trước khi khởi động máy chủ. Lệnh chỉ tạo thư mục demo mới. Ảnh chưa tải được sẽ dùng URL trực tuyến hoặc hình minh họa dự phòng. Nguồn ảnh mẫu là [Unsplash](https://unsplash.com/license). Thay bằng ảnh đúng sản phẩm của cửa hàng trước khi bán hàng.
+
+Sao lưu bằng cách dừng máy chủ và sao chép tệp SQLite cùng các tệp -wal và -shm nếu còn. Khôi phục khi máy chủ đã dừng vào thư mục riêng rồi trỏ SHOP_DB tới bản sao. Không đưa dữ liệu đơn hàng, biến môi trường hoặc bản sao lưu lên GitHub. Dữ liệu vận hành và mật khẩu không được đưa vào gói phát hành.
+
+## Kiểm thử
+
+Chạy trong thư mục có package.json. Bộ đầu tiên dùng cơ sở dữ liệu tạm. Kiểm thử trình duyệt dùng SQLite trong bộ nhớ, tự động hóa Chrome trên hai độ rộng 390 và 1440 px.
+
+```powershell
+node --test test/shop.test.js
+npm.cmd install --no-save --ignore-scripts playwright@1.56.1
+npx.cmd playwright install chromium
+node test/browser.cjs
+```
+
+Trên Linux hoặc macOS thay npm.cmd và npx.cmd bằng npm và npx. Bộ kiểm thử trình duyệt chặn yêu cầu ảnh bên ngoài để không phụ thuộc mạng. Tác vụ tạo gói tải riêng các ảnh mẫu và ghi kết quả vào nhật ký.
+
+## Vận hành
+
+Máy chủ mặc định chỉ lắng nghe tại 127.0.0.1. Khi triển khai công khai cần máy chủ Node.js có ổ đĩa lưu lâu dài, HTTPS qua reverse proxy giữ nguyên tiêu đề Host, đặt HTTPS_PROXY_ENABLED=1 để dùng cookie Secure, lưu mật khẩu trong cấu hình bí mật và giới hạn tần suất gửi đơn tại proxy. Cần kiểm tra chính sách giao hàng và bảo vệ dữ liệu người mua trước khi mở bán. Phiên quản trị lưu trong bộ nhớ của một tiến trình. Chưa tích hợp thanh toán trực tuyến, dịch vụ vận chuyển hoặc gửi thông báo.

@@ -2,7 +2,7 @@
 const http = require('node:http');
 const { DatabaseSync } = require('node:sqlite');
 const { randomBytes, timingSafeEqual, createHash } = require('node:crypto');
-const { readFileSync } = require('node:fs');
+const { readFileSync, existsSync } = require('node:fs');
 const path = require('node:path');
 const { check, field, buyer, quote, product } = require('./model');
 const seed = require('./seed');
@@ -48,7 +48,7 @@ function createShop(filename, password, secure = false) {
     if (key === 'GET /api/store') return {
       categories: sql('SELECT * FROM categories ORDER BY id').all(),
       products: sql('SELECT p.*, c.name label FROM products p JOIN categories c ON p.category=c.id ORDER BY p.id').all(),
-      admin, states
+      admin, states, photos: [...assets.keys()].filter(key=>key.endsWith('.jpg'))
     };
 
     if (key === 'POST /api/login') {
@@ -125,6 +125,14 @@ function createShop(filename, password, secure = false) {
     ['/catalog.js', ['text/javascript', read('public/catalog.js')]],
     ['/app.js', ['text/javascript', read('public/app.js')]]
   ]);
+  const photoDir = path.join(__dirname, 'demo');
+  if (existsSync(photoDir)) {
+    for (const file of require('node:fs').readdirSync(photoDir)) {
+      if (/^\d{13}-[a-f0-9]{12}\.jpg$/.test(file)) {
+        assets.set('/demo/' + file, ['image/jpeg', readFileSync(path.join(photoDir, file))]);
+      }
+    }
+  }
   const server = http.createServer(async (req, res) => {
     res.setHeader('Content-Security-Policy', "default-src 'self'; img-src 'self' https: data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
     res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -132,7 +140,7 @@ function createShop(filename, password, secure = false) {
     res.setHeader('Cache-Control', 'no-store');
     const file = req.method === 'GET' && assets.get(req.url);
     if (file) {
-      res.setHeader('Content-Type', file[0] + '; charset=utf-8');
+      res.setHeader('Content-Type', file[0] === 'image/jpeg' ? file[0] : file[0] + '; charset=utf-8');
       return res.end(file[1]);
     }
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
