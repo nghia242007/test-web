@@ -37,8 +37,8 @@ async function checkBrowser() {
         });
         assert.equal(count, 11);
         await page.click('nav [href="#shop"]');
-        await page.waitForSelector('.card');
-        assert.equal(await page.locator('.card img[src^="/demo/"]').count(), 8);
+        await page.waitForSelector('#results .card');
+        assert.equal(await page.locator('#results .card img[src^="/demo/"]').count(), 8);
         await page.click('.brand');
         await page.waitForSelector('.hero img[src^="/demo/"]');
         console.log('JPEG offline',count);
