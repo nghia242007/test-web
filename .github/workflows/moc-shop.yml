@@ -36,7 +36,55 @@ jobs:
             moc-shop/demo/*.jpg
             moc-shop/demo/sample.sqlite
             moc-shop/*.js
+            moc-shop/MO-CUA-HANG.cmd
             moc-shop/schema.sql
             moc-shop/package.json
             moc-shop/README.md
             moc-shop/.gitignore
+
+  windows:
+    needs: test
+    runs-on: windows-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/download-artifact@v6
+        with:
+          name: moc-shop
+          path: shop
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          architecture: x64
+      - name: Include official Node.js runtime and license
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $bin = (Get-Command node.exe).Source
+          $version = node --version
+          New-Item -ItemType Directory -Path shop/runtime
+          Copy-Item -LiteralPath $bin -Destination shop/runtime/node.exe
+          $license = Join-Path (Split-Path $bin) "LICENSE"
+          if (Test-Path -LiteralPath $license) {
+            Copy-Item -LiteralPath $license -Destination shop/runtime/LICENSE
+          } else {
+            Invoke-WebRequest -Uri "https://raw.githubusercontent.com/nodejs/node/$version/LICENSE" -OutFile shop/runtime/LICENSE
+          }
+          if ((Get-Item shop/runtime/LICENSE).Length -lt 1000) { throw "Missing license" }
+      - name: Check Windows launcher, home page and products
+        shell: pwsh
+        run: |
+          & .\shop\MO-CUA-HANG.cmd --check
+          if ($LASTEXITCODE -ne 0) { throw "Startup test failed" }
+          $listener = [System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Loopback,3000)
+          $listener.Start()
+          try {
+            & .\shop\MO-CUA-HANG.cmd --check
+            if ($LASTEXITCODE -ne 0) { throw "Fallback port failed" }
+          } finally {
+            $listener.Stop()
+          }
+      - uses: actions/upload-artifact@v6
+        with:
+          name: moc-windows-x64
+          path: shop/
+          include-hidden-files: true
