@@ -1,0 +1,13 @@
+{
+  "name": "moc-shop",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/shop.test.js",
+    "test:browser": "node test/browser.cjs"
+  }
+}
